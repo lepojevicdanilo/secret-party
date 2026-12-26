@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import ClubNavigation from "@/components/ClubNavigation";
 import { auth, db } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { useRouter } from "next/navigation";
@@ -205,6 +206,8 @@ increment(
         </div>
 
       </div>
+
+      <ClubNavigation />
 
       {/* GRID */}
       <div className="grid gap-3 p-3">
