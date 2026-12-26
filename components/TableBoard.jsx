@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { orderTotal, formatDin } from "@/lib/orderTotal";
 
 const statuses = [
   { id: "free", label: "Slobodan" },
@@ -39,6 +40,7 @@ export default function TableBoard({ tables, tablesState, orders, onSelect }) {
   const board = tables.map(table => ({
     table,
     reservation: tablesState[table]?.reservationName,
+    total: orders.filter(order => Number(order.table) === table).reduce((sum, order) => sum + orderTotal(order), 0),
     ...tableStatus(table, tablesState[table]?.reservationName, orders, now)
   }));
   const counts = Object.fromEntries(statuses.map(status => [status.id, board.filter(t => t.id === status.id).length]));
@@ -58,12 +60,13 @@ export default function TableBoard({ tables, tablesState, orders, onSelect }) {
           </button>
         ))}
       </div>
-      <p className="board-hint">HOT označava narudžbu koja čeka 10 minuta ili duže.</p>
+      <p className="board-hint">HOT označava porudžbinu koja čeka 10 minuta ili duže. Potrošnja obuhvata sve sačuvane porudžbine za sto.</p>
       <div className="board-grid">
         {board.filter(t => filter === "all" || t.id === filter).map(t => (
           <button type="button" key={t.table} className="table-tile" data-status={t.id} onClick={() => onSelect(t.table)}>
             <span className="tile-status"><i />{statuses.find(s => s.id === t.id)?.label}</span>
             <strong>Sto {t.table}</strong>
+            <span className="tile-total">Potrošnja: {formatDin(t.total)}</span>
             <span className="tile-detail">{t.minutes !== null ? `${t.minutes} min čekanja` : t.reservation || " "}</span>
           </button>
         ))}
@@ -72,3 +75,4 @@ export default function TableBoard({ tables, tablesState, orders, onSelect }) {
     </section>
   );
 }
+

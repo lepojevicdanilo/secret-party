@@ -1,4 +1,5 @@
 "use client";
+import { orderTotal } from "@/lib/orderTotal";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
@@ -27,7 +28,7 @@ export default function Analytics() {
 
   //  TOTAL REVENUE
   const totalRevenue = orders.reduce(
-    (sum, o) => sum + (o.total || 0),
+    (sum, o) => sum + orderTotal(o),
     0
   );
 
@@ -53,7 +54,7 @@ export default function Analytics() {
 
   orders.forEach(order => {
     tableStats[order.table] =
-      (tableStats[order.table] || 0) + (order.total || 0);
+      (tableStats[order.table] || 0) + orderTotal(order);
   });
 const router = useRouter();
 

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { menuTone } from "@/lib/menuTone";
 
 export default function PublicMenu() {
   const [items, setItems] = useState([]);
@@ -25,7 +26,7 @@ export default function PublicMenu() {
     <section className="sp-menu" id="meni" aria-labelledby="menu-heading">
       <div className="sp-section-heading">
         <div><p className="sp-eyebrow">Ponuda kluba</p><h2 id="menu-heading">Karta pića</h2></div>
-        <span className="sp-menu-note">Cijene u dinarima</span>
+        <span className="sp-menu-note">Cene u dinarima</span>
       </div>
       {state === "ready" && items.length > 0 && (
         <div className="sp-filters" aria-label="Kategorije">
@@ -34,12 +35,12 @@ export default function PublicMenu() {
         </div>
       )}
       {state === "loading" && <p className="sp-message">Učitavanje menija…</p>}
-      {state === "error" && <p className="sp-message">Meni trenutno nije dostupan. Pokušajte osvježiti stranicu.</p>}
+      {state === "error" && <p className="sp-message">Meni trenutno nije dostupan. Pokušajte osvežiti stranicu.</p>}
       {state === "ready" && !items.length && <p className="sp-message">Meni još nije objavljen.</p>}
       {state === "ready" && visible.length > 0 && (
         <div className="sp-items">
           {visible.map((item) => (
-            <article className="sp-item" key={item.id}>
+            <article className="sp-item menu-tile" data-status={menuTone(item.category)} key={item.id}>
               <div><p className="sp-item-category">{item.category || "Ostalo"}</p><h3>{item.name}</h3></div>
               <span className="sp-price">{Number(item.price || 0).toLocaleString("sr-RS")} <small>din</small></span>
             </article>

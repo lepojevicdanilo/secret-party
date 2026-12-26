@@ -1,4 +1,5 @@
 "use client";
+import { menuTone } from "@/lib/menuTone";
 
 import { use, useEffect, useState } from "react";
 import { db } from "../../../lib/firebase";
@@ -160,6 +161,7 @@ function remove(id){
       {
         table:String(tableId),
         items:cart,
+        total,
         time:Date.now(),
         status:"Čeka"
       }
@@ -219,7 +221,7 @@ const filteredMenu =
 
 return (
 
-<main className="min-h-screen bg-[#100e17] text-white p-4">
+<main className="guest-table-page min-h-screen text-white p-4">
 
 
 {
@@ -417,77 +419,14 @@ category===cat
 
 </div>
 
-<div className="space-y-3">
-
-
-{
-filteredMenu.map(item=>(
-
-<div
-key={item.id}
-className="
-bg-white/5
-border
-border-white/10
-p-4
-rounded-2xl
-flex
-justify-between
-items-center
-shadow-lg
-"
->
-
-
-<div>
-
-<div className="font-bold">
-{item.name}
+<div className="guest-drink-grid">
+{filteredMenu.map(item => (
+<article key={item.id} className="drink-tile" data-status={menuTone(item.category)}>
+<span className="drink-category">{item.category || "Ostalo"}</span>
+<h2>{item.name}</h2>
+<div className="drink-tile-bottom"><strong>{item.price} din</strong><button type="button" onClick={() => add(item)} aria-label={"Dodaj " + item.name}>Dodaj</button></div>
+</article>))}
 </div>
-
-
-<div className="text-violet-400">
-{item.price} din
-</div>
-
-
-</div>
-
-
-
-<button
-
-onClick={()=>add(item)}
-
-className="
-bg-violet-500
-text-black
-w-12
-h-12
-rounded-2xl
-font-bold
-text-xl
-active:scale-90
-transition
-"
-
->
-+
-</button>
-
-
-</div>
-
-
-))
-}
-
-
-</div>
-
-
-
-
 
 {
 open &&

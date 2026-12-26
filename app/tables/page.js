@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import TableBoard from "@/components/TableBoard";
+import { orderTotal, formatDin } from "@/lib/orderTotal";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
@@ -61,15 +62,7 @@ export default function TablesPage() {
   useEffect(()=>{
 
 
-    const q=query(
-      collection(db,"orders"),
-      where(
-        "status",
-        "!=",
-        "Servirano"
-      )
-    );
-
+    const q = collection(db, "orders");
 
     return onSnapshot(
       q,
@@ -399,6 +392,7 @@ Porudžbine
 
 
 
+<div className="table-consumption"><span>Ukupno evidentirano</span><strong>{formatDin(selectedOrders.reduce((sum, order) => sum + orderTotal(order), 0))}</strong></div>
 {
 selectedOrders.length===0 ?
 
@@ -498,7 +492,7 @@ Ukupno
 </span>
 
 <span>
-{order.total} din
+{formatDin(orderTotal(order))}
 </span>
 
 

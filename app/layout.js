@@ -14,13 +14,13 @@ const geistMono = Geist_Mono({
 
 export const metadata = {
   title: "Secret Party",
-  description: "Klupske rezervacije, narudžbe i pregled potrošnje",
+  description: "Klupske rezervacije, porudžbine i pregled potrošnje",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
-      lang="bs"
+      lang="sr"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>

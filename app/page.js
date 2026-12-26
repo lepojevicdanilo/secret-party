@@ -12,7 +12,7 @@ export default function Home() {
           <div className="sp-hero-copy">
             <p className="sp-eyebrow">Dobro došli</p>
             <h1>Secret <em>Party</em></h1>
-            <p className="sp-description">Večer počinje ovdje. Pogledajte našu kartu pića i pronađite svoje favorite.</p>
+            <p className="sp-description">Veče počinje ovde. Pogledajte našu kartu pića i pronađite svoje favorite.</p>
             <Link href="/meni" className="sp-primary">Pogledaj meni</Link>
           </div>
           <div className="sp-art" aria-hidden="true"><div className="sp-orbit orbit-one"/><div className="sp-orbit orbit-two"/><div className="sp-art-letter">S</div></div>
