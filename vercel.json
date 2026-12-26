@@ -1,6 +1,3 @@
 {
-  "version": 2,
-  "rewrites": [
-    { "source": "/vesna", "destination": "/vesna/index.html" }
-  ]
+  "framework": "nextjs"
 }
