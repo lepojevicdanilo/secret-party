@@ -2,7 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import { db } from "../../../lib/firebase";
-import { 
+import {
   collection,
   onSnapshot,
   addDoc
@@ -37,7 +37,7 @@ const [success,setSuccess] = useState(false);
   return () => timers.forEach(clearTimeout);
 
 }, []);
-  
+
   useEffect(()=>{
 
 const t1=setTimeout(()=>setIntroStep(1),500);
@@ -60,7 +60,7 @@ clearTimeout(t4);
 };
 
 },[]);
-  
+
   useEffect(()=>{
 
     const unsub = onSnapshot(
@@ -124,7 +124,7 @@ clearTimeout(t4);
 
 function remove(id){
 
-  setCart(prev => 
+  setCart(prev =>
     prev
       .map(item => {
 
@@ -198,7 +198,7 @@ setTimeout(()=>{
       a+(b.price*b.quantity),
       0
     );
-  
+
 const categories = [
   "SVE",
   ...new Set(
@@ -219,19 +219,19 @@ const filteredMenu =
 
 return (
 
-<main className="min-h-screen bg-black text-white p-4">
+<main className="min-h-screen bg-[#100e17] text-white p-4">
 
 
 {
 intro && (
 
-<div className="fixed inset-0 z-[999] overflow-hidden bg-black">
+<div className="fixed inset-0 z-[999] overflow-hidden bg-[#100e17]">
 
 <div className="absolute inset-0 bg-gradient-to-br from-black via-[#14001d] to-black"/>
 
-<div className="absolute -left-40 top-10 w-[450px] h-[450px] rounded-full bg-fuchsia-600/25 blur-[180px] animate-float"/>
+<div className="absolute -left-40 top-10 w-[450px] h-[450px] rounded-full bg-violet-600/25 blur-[180px] animate-float"/>
 
-<div className="absolute -right-40 bottom-0 w-[450px] h-[450px] rounded-full bg-cyan-500/20 blur-[180px] animate-float2"/>
+<div className="absolute -right-40 bottom-0 w-[450px] h-[450px] rounded-full bg-violet-500/20 blur-[180px] animate-float2"/>
 
 <div className="absolute inset-0 bg-[radial-gradient(circle,transparent_20%,black_95%)]"/>
 
@@ -276,12 +276,12 @@ Dobrodošli u
 
 <div
 className={`
-text-7xl
+text-4xl sm:text-7xl
 font-black
 bg-gradient-to-r
-from-fuchsia-400
-via-pink-500
-to-cyan-400
+from-violet-400
+via-violet-500
+to-violet-400
 text-transparent
 bg-clip-text
 transition-all
@@ -311,7 +311,7 @@ ${introStep>=2
 `}
 >
 
-🥂 Sto {tableId} je spreman
+ Sto {tableId} je spreman
 
 </div>
 
@@ -340,7 +340,7 @@ Pripremamo meni...
 
 )
 }
-  
+
 <div className="flex items-center justify-between mb-6">
 
 <div className="flex items-center gap-3">
@@ -361,8 +361,8 @@ Sto {tableId}
 onClick={()=>setOpen(true)}
 className="
 bg-gradient-to-r
-from-blue-600
-to-purple-600
+from-violet-600
+to-violet-600
 px-5
 py-3
 rounded-2xl
@@ -370,7 +370,7 @@ font-bold
 shadow-lg
 "
 >
-🛒 Korpa ({cart.length})
+ Korpa ({cart.length})
 </button>
 
 
@@ -400,7 +400,7 @@ whitespace-nowrap
 ${
 category===cat
 ?
-"bg-purple-600"
+"bg-violet-600"
 :
 "bg-white/10"
 }
@@ -426,8 +426,8 @@ filteredMenu.map(item=>(
 <div
 key={item.id}
 className="
-bg-white/5 
-border 
+bg-white/5
+border
 border-white/10
 p-4
 rounded-2xl
@@ -446,7 +446,7 @@ shadow-lg
 </div>
 
 
-<div className="text-yellow-400">
+<div className="text-violet-400">
 {item.price} din
 </div>
 
@@ -460,7 +460,7 @@ shadow-lg
 onClick={()=>add(item)}
 
 className="
-bg-green-500
+bg-violet-500
 text-black
 w-12
 h-12
@@ -495,7 +495,7 @@ open &&
 <div className="
 fixed
 inset-0
-bg-black
+bg-[#100e17]
 z-50
 p-5
 flex
@@ -503,7 +503,7 @@ flex-col
 ">
 
 <h2 className="text-2xl font-bold mb-5">
-🛒 Korpa
+ Korpa
 </h2>
 
 <div className="
@@ -534,7 +534,7 @@ x{item.quantity}
 </div>
 
 
-<div className="text-yellow-400 font-bold">
+<div className="text-violet-400 font-bold">
 {item.price * item.quantity} din
 </div>
 
@@ -543,7 +543,7 @@ x{item.quantity}
 
 <button
 onClick={()=>remove(item.id)}
-className="bg-red-500 px-4 py-2 rounded-xl"
+className="bg-violet-500 px-4 py-2 rounded-xl"
 >
 −
 </button>
@@ -551,7 +551,7 @@ className="bg-red-500 px-4 py-2 rounded-xl"
 
 <button
 onClick={()=>add(item)}
-className="bg-green-500 text-black px-4 py-2 rounded-xl"
+className="bg-violet-500 text-black px-4 py-2 rounded-xl"
 >
 +
 </button>
@@ -573,7 +573,7 @@ pt-5
 ">
 
 <div className="
-text-yellow-400
+text-violet-400
 font-bold
 text-xl
 mb-4
@@ -586,24 +586,24 @@ Ukupno: {total} din
 onClick={order}
 className="
 w-full
-bg-blue-600
+bg-violet-600
 py-3
 rounded-xl
 font-bold
 "
 >
-🚀 Poruči
+ Poruči
 </button>
 
 </div>
 <button
 onClick={()=>setOpen(false)}
-className="mt-5 bg-red-500 px-5 py-3 rounded-xl"
+className="mt-5 bg-violet-500 px-5 py-3 rounded-xl"
 >
 Zatvori
 </button>
 
-</div> 
+</div>
 
 </div>
 
@@ -615,14 +615,14 @@ success && (
 fixed
 inset-0
 z-[100]
-bg-black/80
+bg-[#100e17]/80
 flex
 items-center
 justify-center
 ">
 
 <div className="
-bg-zinc-900
+bg-[#1b1624]
 border
 border-white/10
 p-6
@@ -631,7 +631,7 @@ text-center
 ">
 
 <div className="text-5xl mb-4">
-✅
+Potvrđeno
 </div>
 
 
@@ -647,7 +647,7 @@ Porudžbina primljena
 text-gray-400
 mt-2
 ">
-Konobar dolazi uskoro 🍸
+Konobar dolazi uskoro
 </p>
 
 

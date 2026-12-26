@@ -13,20 +13,20 @@ export default function Cart({
   if (!cartOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/80 z-50 flex justify-end">
+    <div className="fixed inset-0 bg-[#100e17]/80 z-50 flex justify-end">
 
       <div className="w-full sm:w-[420px] h-full bg-zinc-950 p-4 overflow-y-auto">
 
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-bold">
-            🛒 Korpa
+             Korpa
           </h2>
 
           <button
             onClick={() => setCartOpen(false)}
-            className="text-red-400 text-xl"
+            className="text-violet-400 text-xl"
           >
-            ✕
+            Zatvori
           </button>
         </div>
 
@@ -57,7 +57,7 @@ export default function Cart({
               </div>
 
 
-              <div className="text-yellow-400 font-bold">
+              <div className="text-violet-400 font-bold">
                 {item.price * item.quantity} din
               </div>
 
@@ -76,7 +76,7 @@ export default function Cart({
 
               <button
                 onClick={() => add(item)}
-                className="bg-green-600 px-3 py-1 rounded text-black font-bold"
+                className="bg-violet-600 px-3 py-1 rounded text-black font-bold"
               >
                 +
               </button>
@@ -89,16 +89,16 @@ export default function Cart({
 
         <div className="mt-6 border-t border-white/10 pt-4">
 
-          <div className="text-yellow-400 font-bold text-lg">
+          <div className="text-violet-400 font-bold text-lg">
             Ukupno: {total} din
           </div>
 
 
           <button
             onClick={sendOrder}
-            className="w-full mt-3 bg-blue-600 py-3 rounded-xl font-bold"
+            className="w-full mt-3 bg-violet-600 py-3 rounded-xl font-bold"
           >
-            🚀 Poruči
+             Poruči
           </button>
 
         </div>

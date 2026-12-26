@@ -35,13 +35,13 @@ export default function TableOrdersPage({ params }) {
   }, 0);
 
   return (
-    <main className="min-h-screen bg-black text-white p-6 flex justify-center">
+    <main className="min-h-screen bg-[#100e17] text-white p-6 flex justify-center">
 
       <div className="w-[500px]">
 
         {/* HEADER */}
         <h1 className="text-2xl font-bold mb-2">
-          🪑 Sto {tableId}
+           Sto {tableId}
         </h1>
 
         <p className="text-gray-400 mb-6">
@@ -60,7 +60,7 @@ export default function TableOrdersPage({ params }) {
           {orders.map(order => (
             <div
               key={order.id}
-              className="bg-zinc-900 border border-white/10 p-4 rounded-xl"
+              className="bg-[#1b1624] border border-white/10 p-4 rounded-xl"
             >
 
               {/* STATUS */}
@@ -72,10 +72,10 @@ export default function TableOrdersPage({ params }) {
 
                 <span className={`text-sm font-bold ${
                   order.status === "Čeka"
-                    ? "text-yellow-400"
+                    ? "text-violet-400"
                     : order.status === "U pripremi"
-                    ? "text-blue-400"
-                    : "text-green-400"
+                    ? "text-violet-400"
+                    : "text-violet-400"
                 }`}>
                   {order.status}
                 </span>
@@ -94,7 +94,7 @@ export default function TableOrdersPage({ params }) {
                       {item.name} × {item.quantity}
                     </span>
 
-                    <span className="text-yellow-400">
+                    <span className="text-violet-400">
                       {item.price * item.quantity} din
                     </span>
                   </div>
@@ -107,7 +107,7 @@ export default function TableOrdersPage({ params }) {
 
                 <span>Ukupno</span>
 
-                <span className="text-yellow-400">
+                <span className="text-violet-400">
                   {order.total} din
                 </span>
 
@@ -119,7 +119,7 @@ export default function TableOrdersPage({ params }) {
         </div>
 
         {/* TOTAL ALL */}
-        <div className="mt-6 text-center text-xl font-bold text-yellow-400">
+        <div className="mt-6 text-center text-xl font-bold text-violet-400">
           SVE UKUPNO: {total} din
         </div>
 

@@ -12,14 +12,14 @@ const MenuItem = React.memo(function MenuItem({ item, add }) {
       </div>
 
       <div className="flex items-center gap-3">
-        <span className="text-yellow-400 font-bold">
+        <span className="text-violet-400 font-bold">
           {item.price} din
         </span>
 
         <motion.button
           whileTap={{ scale: 0.7 }}
           onClick={() => add(item)}
-          className="w-10 h-10 bg-green-500 text-black rounded-xl font-bold"
+          className="w-10 h-10 bg-violet-500 text-black rounded-xl font-bold"
         >
           +
         </motion.button>

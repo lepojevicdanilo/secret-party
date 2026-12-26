@@ -10,15 +10,15 @@ export default function Home() {
       <div className="sp-container">
         <section className="sp-hero">
           <div className="sp-hero-copy">
-            <p className="sp-eyebrow"><span className="sp-dot" /> Dobro došli</p>
+            <p className="sp-eyebrow">Dobro došli</p>
             <h1>Secret <em>Party</em></h1>
             <p className="sp-description">Večer počinje ovdje. Pogledajte našu kartu pića i pronađite svoje favorite.</p>
-            <Link href="/meni" className="sp-primary">Pogledaj meni <span aria-hidden="true">↗</span></Link>
+            <Link href="/meni" className="sp-primary">Pogledaj meni</Link>
           </div>
-          <div className="sp-art" aria-hidden="true"><div className="sp-orbit orbit-one"/><div className="sp-orbit orbit-two"/><div className="sp-art-letter">S</div><span className="sp-star">✦</span></div>
+          <div className="sp-art" aria-hidden="true"><div className="sp-orbit orbit-one"/><div className="sp-orbit orbit-two"/><div className="sp-art-letter">S</div></div>
         </section>
         <PublicMenu />
-        <footer className="sp-footer">Secret Party <span>·</span> Karta pića</footer>
+        <footer className="sp-footer">Secret Party · Karta pića</footer>
       </div>
     </main>
   );

@@ -293,7 +293,7 @@ return (
 
 <main className="
 min-h-screen
-bg-black
+bg-[#100e17]
 text-white
 p-4
 ">
@@ -306,7 +306,7 @@ font-bold
 mb-4
 ">
 
-🪑 Stolovi
+ Stolovi
 
 </h1>
 
@@ -326,9 +326,9 @@ text-center
 
 
 <div className="
-bg-green-600/30
+bg-violet-600/30
 border
-border-green-500
+border-violet-500
 rounded
 p-3
 ">
@@ -345,9 +345,9 @@ Slobodni
 
 
 <div className="
-bg-yellow-500/30
+bg-violet-500/30
 border
-border-yellow-500
+border-violet-500
 rounded
 p-3
 ">
@@ -364,9 +364,9 @@ Zauzeti
 
 
 <div className="
-bg-blue-600/30
+bg-violet-600/30
 border
-border-blue-500
+border-violet-500
 rounded
 p-3
 ">
@@ -433,17 +433,17 @@ font-bold
 ${
 reserved
 ?
-"bg-blue-600"
+"bg-violet-600"
 
 :
 
 busy
 ?
-"bg-yellow-500 text-black"
+"bg-violet-500 text-black"
 
 :
 
-"bg-zinc-900"
+"bg-[#1b1624]"
 
 }
 
@@ -464,7 +464,7 @@ text-xs
 truncate
 ">
 
-👤 {reserved}
+ {reserved}
 
 </div>
 
@@ -504,7 +504,7 @@ selectedTable &&
 <div className="
 fixed
 inset-0
-bg-black/70
+bg-[#100e17]/70
 flex
 items-center
 justify-center
@@ -513,7 +513,7 @@ z-50
 
 
 <div className="
-bg-zinc-900
+bg-[#1b1624]
 rounded-xl
 p-5
 w-full
@@ -535,7 +535,7 @@ text-xl
 "
 
 >
-✕
+Zatvori
 </button>
 
 
@@ -567,7 +567,7 @@ className="
 w-full
 p-3
 rounded
-bg-black
+bg-[#100e17]
 mb-3
 "
 
@@ -582,7 +582,7 @@ onClick={saveReservation}
 
 className="
 w-full
-bg-blue-500
+bg-violet-500
 text-black
 p-3
 rounded
@@ -591,7 +591,7 @@ mb-2
 
 >
 
-💾 Sačuvaj rezervaciju
+ Sačuvaj rezervaciju
 
 </button>
 
@@ -613,7 +613,7 @@ mb-5
 
 >
 
-🗑 Očisti
+Obriši Očisti
 
 </button>
 
@@ -652,7 +652,7 @@ selectedOrders.map(order=>(
 key={order.id}
 
 className="
-bg-black
+bg-[#100e17]
 rounded
 p-3
 mb-3

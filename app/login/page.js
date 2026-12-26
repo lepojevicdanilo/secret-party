@@ -20,37 +20,19 @@ export default function Login() {
     }
   }
 
+
   return (
-    <main className="min-h-screen flex items-center justify-center bg-black text-white">
-
-      <div className="bg-zinc-800 p-6 rounded w-[320px]">
-
-        <h1 className="text-xl font-bold mb-4">🔐 Admin Login</h1>
-
-        <input
-          className="w-full p-2 mb-2 text-black"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-
-        <input
-          className="w-full p-2 mb-4 text-black"
-          placeholder="Password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-
-        <button
-          onClick={login}
-          className="w-full bg-blue-600 py-2 rounded"
-        >
-          Login
-        </button>
-
-      </div>
-
+    <main className="sp-login-page">
+      <section className="sp-login-card">
+        <a href="/">Secret Party</a>
+        <h1>Prijava osoblja</h1>
+        <p>Prijavite se za pristup klupskim stranicama.</p>
+        <label htmlFor="email">Email</label>
+        <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label htmlFor="password">Lozinka</label>
+        <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <button type="button" onClick={login}>Prijavi se</button>
+      </section>
     </main>
   );
 }

@@ -23,7 +23,7 @@ export default function Countdown() {
   if (!time) {
     return (
       <div className="flex min-h-screen items-center justify-center text-4xl sm:text-6xl font-black text-white">
-        🎉 IT’S TIME 🎉
+         IT’S TIME
       </div>
     );
   }
@@ -43,7 +43,7 @@ export default function Countdown() {
         `}
       >
 
-        <h1 className="text-center text-4xl sm:text-6xl md:text-7xl font-black bg-gradient-to-r from-pink-400 via-orange-300 to-violet-400 bg-clip-text text-transparent">
+        <h1 className="text-center text-4xl sm:text-6xl md:text-4xl sm:text-7xl font-black bg-gradient-to-r from-violet-400 via-violet-300 to-violet-400 bg-clip-text text-transparent">
           SECRET PARTY
         </h1>
 

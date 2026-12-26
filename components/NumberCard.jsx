@@ -14,9 +14,9 @@ export default function NumberCard({ value, label }) {
       className="relative rounded-3xl p-5 sm:p-6 md:p-8
       bg-white/5 backdrop-blur-3xl border border-white/10"
     >
-      <div className="absolute inset-0 blur-3xl opacity-20 bg-pink-500/20" />
+      <div className="absolute inset-0 blur-3xl opacity-20 bg-violet-500/20" />
 
-      <div className="text-center text-5xl sm:text-6xl md:text-7xl text-white font-black">
+      <div className="text-center text-5xl sm:text-6xl md:text-4xl sm:text-7xl text-white font-black">
         <FlipNumber value={value} />
       </div>
 

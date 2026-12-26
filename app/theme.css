@@ -1,0 +1,54 @@
+:root {
+  --sp-bg: #100e17;
+  --sp-surface: #1b1624;
+  --sp-raised: #261e31;
+  --sp-border: #ffffff20;
+  --sp-text: #faf6ff;
+  --sp-muted: #b9b1c4;
+  --sp-accent: #d9adf8;
+}
+html { color-scheme: dark; }
+body { margin: 0; background: var(--sp-bg); color: var(--sp-text); font-family: var(--font-geist-sans), Arial, sans-serif; }
+body::before, body::after { display: none; }
+.club-shell { width: 100%; min-height: 100vh; background: radial-gradient(ellipse at 90% 0%, #302038 0%, transparent 38%), var(--sp-bg); color: var(--sp-text); }
+.club-shell main { background-color: transparent; }
+.club-header { position: relative; z-index: 20; border-bottom: 1px solid var(--sp-border); background: #15111df2; }
+.club-header-inner { width: min(1400px, calc(100% - 48px)); margin: auto; min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.club-wordmark { display: inline-flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.04em; font-size: 20px; white-space: nowrap; color: var(--sp-text); text-decoration: none; }
+.club-monogram { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #d9adf866; border-radius: 12px; color: var(--sp-accent); font: italic 26px/1 Georgia, serif; background: #d9adf814; }
+.club-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.club-nav a { color: var(--sp-muted); text-decoration: none; font-size: 14px; font-weight: 550; padding: 9px 12px; border-radius: 10px; }
+.club-nav a:hover, .club-nav a:focus-visible { background: var(--sp-raised); color: var(--sp-text); }
+.club-shell main > h1, .club-shell main > h2 { letter-spacing: -.035em; }
+.club-shell button, .sp-login-page button { cursor: pointer; }
+.club-shell input:not([type=checkbox]), .club-shell select, .club-shell textarea, .sp-login-page input {
+  background: #17121f; color: var(--sp-text); border: 1px solid #ffffff2b; border-radius: 10px; min-height: 42px;
+}
+.club-shell input::placeholder, .sp-login-page input::placeholder { color: #a59bad; }
+.club-shell :focus-visible, .sp-login-page :focus-visible { outline: 2px solid var(--sp-accent); outline-offset: 3px; }
+.sp-login-page { width: 100%; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at 75% 10%, #37203e, transparent 45%), var(--sp-bg); }
+.sp-login-card { width: min(100%, 410px); border: 1px solid var(--sp-border); border-radius: 24px; padding: clamp(24px, 5vw, 38px); background: var(--sp-surface); }
+.sp-login-card h1 { font-size: 30px; font-weight: 750; letter-spacing: -.045em; margin: 12px 0 6px; }
+.sp-login-card p { color: var(--sp-muted); font-size: 15px; margin-bottom: 24px; }
+.sp-login-card label { display: block; font-size: 14px; color: var(--sp-muted); margin: 14px 0 6px; }
+.sp-login-card input { width: 100%; padding: 10px 12px; font-size: 16px; }
+.sp-login-card button { width: 100%; margin-top: 22px; padding: 12px; background: var(--sp-accent); color: #24132e; font-weight: 700; border-radius: 12px; }
+.sp-login-card a { color: var(--sp-accent); font-size: 14px; text-decoration: none; }
+.sp-public, .sp-public .sp-hero h1 { font-family: var(--font-geist-sans), Arial, sans-serif; }
+.sp-mark span:empty, .sp-star:empty, .sp-login span:empty, .sp-primary span:empty { display: none; }
+@media (max-width: 760px) {
+  .club-header-inner { width: calc(100% - 28px); min-height: 0; display: block; padding: 14px 0 10px; }
+  .club-wordmark { font-size: 18px; margin-bottom: 10px; }
+  .club-monogram { width: 32px; height: 32px; font-size: 22px; }
+  .club-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .club-nav a { text-align: center; font-size: 12px; padding: 9px 3px; background: var(--sp-surface); border: 1px solid var(--sp-border); }
+  .club-shell main { padding-left: 12px; padding-right: 12px; overflow-wrap: anywhere; }
+  .club-shell main > div:first-child { flex-wrap: wrap; gap: 8px; }
+  .club-shell button, .sp-login-page button { min-height: 38px; }
+  .sp-public .sp-art { display: none; }
+  .sp-public .sp-hero { min-height: 0; }
+  .sp-public .sp-hero-copy { padding-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}

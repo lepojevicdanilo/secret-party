@@ -326,7 +326,7 @@ increment(value)
 return (
 
 <main className="
-bg-black
+bg-[#100e17]
 min-h-screen
 text-white
 p-5
@@ -347,7 +347,7 @@ text-3xl
 font-bold
 ">
 
-📦 Inventory
+ Inventory
 
 </h1>
 
@@ -361,7 +361,7 @@ font-bold
 onClick={syncMenu}
 
 className="
-bg-purple-600
+bg-violet-600
 px-3
 py-2
 rounded
@@ -369,7 +369,7 @@ rounded
 
 >
 
-🔄 Meni
+ Meni
 
 </button>
 
@@ -381,7 +381,7 @@ rounded
 onClick={openNew}
 
 className="
-bg-green-500
+bg-violet-500
 text-black
 px-3
 py-2
@@ -390,7 +390,7 @@ rounded
 
 >
 
-➕ Dodaj
+ Dodaj
 
 </button>
 
@@ -417,7 +417,7 @@ e=>setSearch(e.target.value)
 
 className="
 w-full
-bg-zinc-900
+bg-[#1b1624]
 p-3
 rounded
 mb-5
@@ -459,7 +459,7 @@ search.toLowerCase()
 key={item.id}
 
 className="
-bg-zinc-900
+bg-[#1b1624]
 border
 border-white/10
 rounded-xl
@@ -493,7 +493,7 @@ justify-between
 </p>
 
 
-<p className="text-yellow-400">
+<p className="text-violet-400">
 
 {item.price} din
 
@@ -532,7 +532,7 @@ flex-wrap
 onClick={()=>addQuantity(item.id,10)}
 
 className="
-bg-green-600
+bg-violet-600
 px-3
 py-2
 rounded
@@ -548,7 +548,7 @@ rounded
 onClick={()=>addQuantity(item.id,50)}
 
 className="
-bg-green-700
+bg-violet-700
 px-3
 py-2
 rounded
@@ -564,7 +564,7 @@ rounded
 onClick={()=>addQuantity(item.id,100)}
 
 className="
-bg-green-800
+bg-violet-800
 px-3
 py-2
 rounded
@@ -581,7 +581,7 @@ rounded
 onClick={()=>openEdit(item)}
 
 className="
-bg-blue-500
+bg-violet-500
 px-3
 py-2
 rounded
@@ -589,7 +589,7 @@ rounded
 
 >
 
-✏️
+Uredi
 
 </button>
 
@@ -600,7 +600,7 @@ rounded
 onClick={()=>remove(item.id)}
 
 className="
-bg-red-600
+bg-violet-600
 px-3
 py-2
 rounded
@@ -608,7 +608,7 @@ rounded
 
 >
 
-🗑
+Obriši
 
 </button>
 
@@ -646,7 +646,7 @@ modal &&
 <div className="
 fixed
 inset-0
-bg-black/70
+bg-[#100e17]/70
 z-50
 flex
 items-center
@@ -655,7 +655,7 @@ justify-center
 
 
 <div className="
-bg-zinc-900
+bg-[#1b1624]
 rounded-xl
 p-5
 w-full
@@ -677,7 +677,7 @@ text-2xl
 
 >
 
-✕
+Zatvori
 
 </button>
 
@@ -700,7 +700,7 @@ mb-4
 placeholder="Naziv"
 value={form.name}
 onChange={e=>setForm({...form,name:e.target.value})}
-className="w-full bg-black p-3 rounded mb-2"
+className="w-full bg-[#100e17] p-3 rounded mb-2"
 />
 
 
@@ -709,7 +709,7 @@ className="w-full bg-black p-3 rounded mb-2"
 placeholder="Kategorija"
 value={form.category}
 onChange={e=>setForm({...form,category:e.target.value})}
-className="w-full bg-black p-3 rounded mb-2"
+className="w-full bg-[#100e17] p-3 rounded mb-2"
 />
 
 
@@ -720,7 +720,7 @@ placeholder="Cena"
 type="number"
 value={form.price}
 onChange={e=>setForm({...form,price:e.target.value})}
-className="w-full bg-black p-3 rounded mb-2"
+className="w-full bg-[#100e17] p-3 rounded mb-2"
 />
 
 
@@ -730,7 +730,7 @@ placeholder="Količina"
 type="number"
 value={form.quantity}
 onChange={e=>setForm({...form,quantity:e.target.value})}
-className="w-full bg-black p-3 rounded mb-4"
+className="w-full bg-[#100e17] p-3 rounded mb-4"
 />
 
 
@@ -740,7 +740,7 @@ className="w-full bg-black p-3 rounded mb-4"
 onClick={save}
 
 className="
-bg-green-500
+bg-violet-500
 text-black
 w-full
 p-3
@@ -749,7 +749,7 @@ rounded
 
 >
 
-💾 Sačuvaj
+ Sačuvaj
 
 </button>
 

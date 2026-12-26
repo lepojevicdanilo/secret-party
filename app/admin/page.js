@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import ClubNavigation from "@/components/ClubNavigation";
+
 import { auth, db } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { useRouter } from "next/navigation";
@@ -46,7 +46,7 @@ const obrisiServirane = async () => {
   );
 
 };
-  // 🔐 AUTH
+  //  AUTH
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
       if (!user) router.push("/login");
@@ -54,7 +54,7 @@ const obrisiServirane = async () => {
     return () => unsub();
   }, [router]);
 
-  // 🔊 UNLOCK AUDIO
+  //  UNLOCK AUDIO
   useEffect(() => {
     const unlock = () => {
       if (!audioRef.current) {
@@ -72,7 +72,7 @@ const obrisiServirane = async () => {
     return () => window.removeEventListener("click", unlock);
   }, []);
 
-  // 🔥 LIVE ORDERS ENGINE
+  //  LIVE ORDERS ENGINE
   useEffect(() => {
     const unsub = onSnapshot(collection(db, "orders"), (snap) => {
 
@@ -89,13 +89,13 @@ const obrisiServirane = async () => {
 
       if (newOnes.length > 0) {
 
-        // 🔊 SOUND
+        //  SOUND
         if (audioRef.current) {
           audioRef.current.currentTime = 0;
           audioRef.current.play().catch(() => {});
         }
 
-        // 📳 VIBRATION
+        //  VIBRATION
         if (navigator.vibrate) {
           navigator.vibrate([200, 100, 200]);
         }
@@ -173,21 +173,21 @@ increment(
   );
 
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className="min-h-screen bg-[#100e17] text-white">
 
       {/* TOP BAR */}
-      <div className="sticky top-0 z-50 bg-black/80 backdrop-blur border-b border-white/10 p-3 flex justify-between items-center">
+      <div className="sticky top-0 z-50 bg-[#100e17]/80 backdrop-blur border-b border-white/10 p-3 flex justify-between items-center">
 
-        <h1 className="text-xl font-bold tracking-widest text-red-500">
-          🔥 CLUB CONTROL
+        <h1 className="text-xl font-bold tracking-widest text-violet-500">
+           CLUB CONTROL
         </h1>
 
         <div className="flex gap-2">
 <button
   onClick={obrisiServirane}
-  className="bg-red-600 px-3 py-1 rounded text-xs font-bold"
+  className="bg-violet-600 px-3 py-1 rounded text-xs font-bold"
 >
-  🗑️ Obriši poslužene
+  Obriši Obriši poslužene
 </button>
           {["SVE", "Čeka", "U pripremi", "Servirano"].map(f => (
             <button
@@ -195,8 +195,8 @@ increment(
               onClick={() => setFilter(f)}
               className={`px-3 py-1 rounded text-xs transition
                 ${filter === f
-                  ? "bg-red-600 text-white"
-                  : "bg-zinc-800 text-gray-300"
+                  ? "bg-violet-600 text-white"
+                  : "bg-[#261e31] text-gray-300"
                 }`}
             >
               {f}
@@ -207,7 +207,7 @@ increment(
 
       </div>
 
-      <ClubNavigation />
+
 
       {/* GRID */}
       <div className="grid gap-3 p-3">
@@ -223,8 +223,8 @@ increment(
                 rounded-xl p-4 border transition-all
 
                 ${isNew
-                  ? "border-red-500 shadow-lg shadow-red-500/40 animate-pulse scale-[1.01]"
-                  : "border-white/10 bg-zinc-900"
+                  ? "border-violet-500 shadow-lg shadow-violet-500/40 animate-pulse scale-[1.01]"
+                  : "border-white/10 bg-[#1b1624]"
                 }
               `}
             >
@@ -234,7 +234,7 @@ increment(
 
                 <div>
                   <div className="text-sm text-gray-400">
-                    🪑 Sto {order.table}
+                     Sto {order.table}
                   </div>
                   <div className="text-[10px] text-gray-500">
                     #{order.id.slice(0, 6)}
@@ -243,9 +243,9 @@ increment(
 
                 <div className={`
                   text-xs font-bold px-2 py-1 rounded
-                  ${order.status === "Čeka" && "bg-yellow-500 text-black"}
-                  ${order.status === "U pripremi" && "bg-blue-500 text-white"}
-                  ${order.status === "Servirano" && "bg-green-500 text-black"}
+                  ${order.status === "Čeka" && "bg-violet-500 text-black"}
+                  ${order.status === "U pripremi" && "bg-violet-500 text-white"}
+                  ${order.status === "Servirano" && "bg-violet-500 text-black"}
                 `}>
                   {order.status}
                 </div>
@@ -258,7 +258,7 @@ increment(
                 {order.items?.map((i, idx) => (
                   <div key={idx} className="flex justify-between">
                     <span>{i.name} × {i.quantity}</span>
-                    <span className="text-yellow-400">
+                    <span className="text-violet-400">
                       {i.price * i.quantity} din
                     </span>
                   </div>
@@ -271,7 +271,7 @@ increment(
 
   <span>Total</span>
 
-  <span className="text-yellow-400">
+  <span className="text-violet-400">
 
     {
       order.total ??
@@ -291,21 +291,21 @@ increment(
 
                 <button
                   onClick={() => setStatus(order.id, "Čeka")}
-                  className="bg-yellow-500 text-black px-3 py-1 rounded text-xs"
+                  className="bg-violet-500 text-black px-3 py-1 rounded text-xs"
                 >
                   Čeka
                 </button>
 
                 <button
                   onClick={() => setStatus(order.id, "U pripremi")}
-                  className="bg-blue-600 px-3 py-1 rounded text-xs"
+                  className="bg-violet-600 px-3 py-1 rounded text-xs"
                 >
                   Priprema
                 </button>
 
                 <button
                   onClick={() => setStatus(order.id, "Servirano")}
-                  className="bg-green-500 text-black px-3 py-1 rounded text-xs"
+                  className="bg-violet-500 text-black px-3 py-1 rounded text-xs"
                 >
                   OK
                 </button>
