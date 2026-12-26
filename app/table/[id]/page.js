@@ -1,5 +1,5 @@
 "use client";
-import { menuTone } from "@/lib/menuTone";
+import MenuCatalog from "@/components/MenuCatalog";
 
 import { use, useEffect, useState } from "react";
 import { db } from "../../../lib/firebase";
@@ -13,7 +13,7 @@ import {
 export default function TablePage({ params }) {
 
   const { id: tableId } = use(params);
- const [category,setCategory] = useState("SVE");
+  const [added, setAdded] = useState(null);
   const [menu,setMenu] = useState([]);
   const [cart,setCart] = useState([]);
   const [step, setStep] = useState(0);
@@ -85,7 +85,14 @@ clearTimeout(t4);
 
 
 
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(null), 2800);
+    return () => clearTimeout(timer);
+  }, [added]);
+
   function add(item){
+    setAdded(previous => ({ name: item.name, sequence: (previous?.sequence || 0) + 1 }));
 
     setCart(prev=>{
 
@@ -200,24 +207,6 @@ setTimeout(()=>{
       a+(b.price*b.quantity),
       0
     );
-
-const categories = [
-  "SVE",
-  ...new Set(
-    menu
-      .map(item => item.category)
-      .filter(Boolean)
-  )
-];
-
-
-const filteredMenu =
-  category === "SVE"
-    ? menu
-    : menu.filter(
-        item => item.category === category
-      );
-
 
 return (
 
@@ -360,7 +349,7 @@ Sto {tableId}
 
 
 <button
-onClick={()=>setOpen(true)}
+onClick={()=>{ setAdded(null); setOpen(true); }}
 className="
 bg-gradient-to-r
 from-violet-600
@@ -372,61 +361,17 @@ font-bold
 shadow-lg
 "
 >
- Korpa ({cart.length})
+ Korpa ({cart.reduce((sum, item) => sum + item.quantity, 0)})
 </button>
 
 
 </div>
 
-<div className="
-flex
-gap-2
-overflow-x-auto
-mb-5
-">
-
-{
-categories.map(cat=>(
-
-<button
-
-key={cat}
-
-onClick={()=>setCategory(cat)}
-
-className={`
-px-4
-py-2
-rounded-full
-whitespace-nowrap
-${
-category===cat
-?
-"bg-violet-600"
-:
-"bg-white/10"
-}
-`}
-
->
-
-{cat}
-
-</button>
-
-))
-}
-
-</div>
-
-<div className="guest-drink-grid">
-{filteredMenu.map(item => (
-<article key={item.id} className="drink-tile" data-status={menuTone(item.category)}>
-<span className="drink-category">{item.category || "Ostalo"}</span>
-<h2>{item.name}</h2>
-<div className="drink-tile-bottom"><strong>{item.price} din</strong><button type="button" onClick={() => add(item)} aria-label={"Dodaj " + item.name}>Dodaj</button></div>
-</article>))}
-</div>
+<MenuCatalog items={menu} onAdd={add} />
+{added && <div className="cart-toast" key={added.sequence} role="status" aria-live="polite">
+  <div><strong>Dodato u korpu</strong><span>{added.name}</span></div>
+  <button type="button" onClick={() => { setOpen(true); setAdded(null); }}>Otvori korpu</button>
+</div>}
 
 {
 open &&
