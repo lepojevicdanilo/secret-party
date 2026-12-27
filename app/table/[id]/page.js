@@ -1,7 +1,7 @@
 "use client";
 import MenuCatalog from "@/components/MenuCatalog";
 import useMenuStock from "@/lib/useMenuStock";
-import BrandLogo from "@/components/BrandLogo";
+import Monogram from "@/components/Monogram";
 
 import { use, useEffect, useState } from "react";
 import { db } from "../../../lib/firebase";
@@ -237,7 +237,7 @@ intro && (
 
 <div className="relative flex h-full flex-col items-center justify-center text-center px-8">
 
-<BrandLogo className="guest-intro-logo" />
+<Monogram className="guest-intro-mark" />
 
 <h1
 className={`
@@ -330,7 +330,7 @@ Pripremamo meni...
 
 <div className="flex items-center gap-3">
 
-<BrandLogo className="guest-header-logo" />
+<Monogram className="guest-header-mark" />
 
 <h1 className="text-xl font-bold">
 Sto {tableId}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import BrandLogo from "@/components/BrandLogo";
+import Monogram from "@/components/Monogram";
 
 const pages = [
   ["/admin", "Club Control"],
@@ -14,7 +14,7 @@ export default function ClubNavigation() {
   return (
     <header className="club-header">
       <div className="club-header-inner">
-        <Link href="/" className="club-wordmark"><BrandLogo className="staff-brand-logo" /></Link>
+        <Link href="/" className="club-wordmark"><Monogram className="club-monogram" /><span>Secret Party</span></Link>
         <nav className="club-nav" aria-label="Klupske stranice">
           {pages.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
         </nav>

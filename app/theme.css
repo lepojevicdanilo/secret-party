@@ -280,3 +280,37 @@ body::before, body::after { display: none; }
   .stock-alerts { margin: 10px 0 14px; padding: 13px; }
   .catalog-row:has(.stock-message) { flex-wrap: wrap; }
 }
+
+/* Centered Secret Party monogram */
+.monogram {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #f0d5ff;
+  border: 1px solid #d9adf888;
+  background: linear-gradient(140deg, #573477, #24182e 60%, #285568);
+  box-shadow: inset 0 1px 0 #ffffff30, 0 0 16px #a354ff32;
+  line-height: 0;
+}
+.monogram svg { display: block; width: 70%; height: 70%; overflow: visible; }
+.sp-public .monogram.sp-mark, .club-header .monogram.club-monogram {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: inherit;
+}
+.sp-public .monogram.sp-art-letter {
+  display: grid; place-items: center; width: 64%; height: auto; aspect-ratio: 1;
+  border-radius: 50%; line-height: 0;
+}
+.sp-public .monogram.sp-art-letter svg { width: 68%; height: 68%; }
+.guest-intro-mark { width: min(120px, 38vw); height: auto; aspect-ratio: 1; }
+.guest-header-mark { width: 40px; height: 40px; }
+@media (max-width: 600px) {
+  .sp-public .monogram.sp-mark, .club-header .monogram.club-monogram,
+  .guest-header-mark { width: 34px; height: 34px; }
+  .sp-public .monogram.sp-art-letter { width: 64%; }
+}
+
+.sp-public .sp-art { display: grid; place-items: center; }
