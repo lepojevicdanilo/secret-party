@@ -1,4 +1,6 @@
 "use client";
+import { StockAlerts } from "@/components/StockAlerts";
+import { availableServings, isBottleStock } from "@/lib/stockUnits";
 
 import {useEffect,useState} from "react";
 
@@ -33,7 +35,7 @@ const empty={
 name:"",
 category:"",
 price:"",
-quantity:0
+quantity:0, bottleMl:"", servingMl:"", lowStockThreshold:5
 };
 
 
@@ -92,6 +94,8 @@ collection(db,"menu")
 
 
 
+const existingInventory = await getDocs(collection(db, "inventory"));
+const existingIds = new Set(existingInventory.docs.map(entry => entry.id));
 for(const item of snap.docs){
 
 
@@ -117,7 +121,7 @@ category:data.category,
 
 price:data.price,
 
-quantity:0
+...(existingIds.has(item.id) ? {} : { quantity: 0 })
 
 },
 
@@ -178,7 +182,7 @@ setForm({
 name:item.name,
 category:item.category,
 price:item.price,
-quantity:item.quantity
+quantity:item.quantity, bottleMl:item.bottleMl ?? "", servingMl:item.servingMl ?? "", lowStockThreshold:item.lowStockThreshold ?? 5
 
 });
 
@@ -200,6 +204,8 @@ setModal(true);
 const save=async()=>{
 
 
+if ((Number(form.bottleMl) > 0) !== (Number(form.servingMl) > 0) || Number(form.servingMl) > Number(form.bottleMl)) { alert("Unesite ispravnu zapreminu flaše i doze."); return; }
+if (!Number.isFinite(Number(form.quantity)) || Number(form.quantity) < 0) { alert("Unesite ispravnu količinu."); return; }
 if(!form.name)
 return;
 
@@ -236,7 +242,7 @@ category:form.category,
 
 price:Number(form.price),
 
-quantity:Number(form.quantity)
+quantity:Number(form.quantity), bottleMl:Number(form.bottleMl) || 0, servingMl:Number(form.servingMl) || 0, lowStockThreshold:Math.max(0, Number(form.lowStockThreshold) || 0)
 
 },
 
@@ -405,6 +411,7 @@ rounded
 
 
 
+<StockAlerts items={items} />
 <input
 
 placeholder="Pretraga..."
@@ -506,7 +513,8 @@ justify-between
 
 <div className="text-xl">
 
-{item.quantity} kom
+{Number(item.quantity).toLocaleString("sr-RS", {maximumFractionDigits: 3})} {isBottleStock(item) ? "flaša" : "kom"}
+{isBottleStock(item) && <p className="text-sm text-violet-300">{availableServings(item)} doza</p>}
 
 </div>
 
@@ -529,7 +537,7 @@ flex-wrap
 
 <button
 
-onClick={()=>addQuantity(item.id,10)}
+onClick={()=>addQuantity(item.id,isBottleStock(item) ? 1 : 10)}
 
 className="
 bg-violet-600
@@ -538,14 +546,12 @@ py-2
 rounded
 "
 
->
-+10
-</button>
+>{isBottleStock(item) ? "+1 flaša" : "+10"}</button>
 
 
 <button
 
-onClick={()=>addQuantity(item.id,50)}
+onClick={()=>addQuantity(item.id,isBottleStock(item) ? 0.25 : 50)}
 
 className="
 bg-violet-700
@@ -554,14 +560,12 @@ py-2
 rounded
 "
 
->
-+50
-</button>
+>{isBottleStock(item) ? "+0,25 flaše" : "+50"}</button>
 
 
 <button
 
-onClick={()=>addQuantity(item.id,100)}
+onClick={()=>addQuantity(item.id,isBottleStock(item) ? 0.5 : 100)}
 
 className="
 bg-violet-800
@@ -570,9 +574,7 @@ py-2
 rounded
 "
 
->
-+100
-</button>
+>{isBottleStock(item) ? "+0,5 flaše" : "+100"}</button>
 
 
 
@@ -725,13 +727,11 @@ className="w-full bg-[#100e17] p-3 rounded mb-2"
 
 
 
-<input
-placeholder="Količina"
-type="number"
-value={form.quantity}
-onChange={e=>setForm({...form,quantity:e.target.value})}
-className="w-full bg-[#100e17] p-3 rounded mb-4"
-/>
+<label className="stock-field">Količina (komada ili ekvivalent flaša)<input type="number" min="0" step="any" value={form.quantity} onChange={e=>setForm({...form,quantity:e.target.value})} /></label>
+<label className="stock-field">Zapremina flaše (ml, opciono)<input type="number" min="0" step="any" placeholder="npr. 700" value={form.bottleMl ?? ""} onChange={e=>setForm({...form,bottleMl:e.target.value})} /></label>
+<label className="stock-field">Veličina doze (ml, opciono)<input type="number" min="0" step="any" placeholder="npr. 40" value={form.servingMl ?? ""} onChange={e=>setForm({...form,servingMl:e.target.value})} /></label>
+<label className="stock-field">Upozorenje na ovom broju doza ili komada<input type="number" min="0" step="1" value={form.lowStockThreshold ?? 5} onChange={e=>setForm({...form,lowStockThreshold:e.target.value})} /></label>
+<p className="stock-field-hint">Za otvorenu flašu od 700 ml sa 350 ml upiši 0,5 flaše. Za pića na komad ostavi zapreminu i dozu prazne.</p>
 
 
 

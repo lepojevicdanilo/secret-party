@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { menuTone } from "@/lib/menuTone";
 import { formatDin } from "@/lib/orderTotal";
 
-export default function MenuCatalog({ items, onAdd }) {
+export default function MenuCatalog({ items, onAdd, availableToAdd }) {
   const [category, setCategory] = useState("Sve");
   const [search, setSearch] = useState("");
   const groups = useMemo(() => {
@@ -43,15 +43,19 @@ export default function MenuCatalog({ items, onAdd }) {
         <section className="catalog-group" key={name} data-status={menuTone(name)}>
           <div className="catalog-group-heading"><h3>{name}</h3><span>{drinks.length} stavki</span></div>
           <div className="catalog-list">
-            {drinks.map(item => (
+            {drinks.map(item => {
+              const available = availableToAdd ? availableToAdd(item) : undefined;
+              const unavailable = availableToAdd && (available === null || available < 1);
+              return (
               <article className="catalog-row" key={item.id}>
-                <h4>{item.name}</h4>
+                <div><h4>{item.name}</h4>{unavailable && <p className="stock-message">{available === null ? "Proverite dostupnost" : "Nema na stanju"} · Pitajte konobara za više informacija.</p>}</div>
                 <div className="catalog-row-actions">
                   <strong>{formatDin(item.price)}</strong>
-                  {onAdd && <button type="button" onClick={() => onAdd(item)} aria-label={"Dodaj " + item.name + " u korpu"}>Dodaj</button>}
+                  {onAdd && <button type="button" onClick={() => onAdd(item)} aria-label={unavailable ? "Proveri dostupnost za " + item.name : "Dodaj " + item.name + " u korpu"}>{unavailable ? "Nedostupno" : "Dodaj"}</button>}
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         </section>
       ))}

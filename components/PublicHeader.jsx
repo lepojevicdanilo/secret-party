@@ -1,11 +1,12 @@
 import Link from "next/link";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function PublicHeader() {
   return (
     <header className="sp-header">
       <Link href="/" className="sp-brand" aria-label="Secret Party početna">
-        <span className="sp-mark" aria-hidden="true">S</span>
-        <span>SECRET <b>PARTY</b></span>
+        <BrandLogo className="public-brand-logo" />
+
       </Link>
       <nav className="sp-nav" aria-label="Navigacija">
         <Link href="/meni">Meni</Link>

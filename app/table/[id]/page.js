@@ -1,5 +1,7 @@
 "use client";
 import MenuCatalog from "@/components/MenuCatalog";
+import useMenuStock from "@/lib/useMenuStock";
+import BrandLogo from "@/components/BrandLogo";
 
 import { use, useEffect, useState } from "react";
 import { db } from "../../../lib/firebase";
@@ -14,6 +16,7 @@ export default function TablePage({ params }) {
 
   const { id: tableId } = use(params);
   const [added, setAdded] = useState(null);
+  const stockFor = useMenuStock();
   const [menu,setMenu] = useState([]);
   const [cart,setCart] = useState([]);
   const [step, setStep] = useState(0);
@@ -91,7 +94,17 @@ clearTimeout(t4);
     return () => clearTimeout(timer);
   }, [added]);
 
+  function availableToAdd(item) {
+    const stock = stockFor(item);
+    const inCart = cart.find(entry => entry.id === item.id)?.quantity || 0;
+    return stock === null ? null : Math.max(0, stock - inCart);
+  }
+  function warnStock(item, unknown = false) {
+    setAdded(previous => ({ name: item.name, warning: true, unknown, sequence: (previous?.sequence || 0) + 1 }));
+  }
   function add(item){
+    const available = availableToAdd(item);
+    if (available === null || available < 1) { warnStock(item, available === null); return; }
     setAdded(previous => ({ name: item.name, sequence: (previous?.sequence || 0) + 1 }));
 
     setCart(prev=>{
@@ -156,6 +169,8 @@ function remove(id){
 
 
  async function order(){
+  const unavailable = cart.find(item => { const stock = stockFor(item); return stock === null || item.quantity > stock; });
+  if (unavailable) { warnStock(unavailable, stockFor(unavailable) === null); return; }
 
   if(cart.length===0)
     return;
@@ -191,12 +206,6 @@ function remove(id){
 
   }
 
-setSuccess(true);
-
-setTimeout(()=>{
-  setSuccess(false);
-},2500);
-
   }
 
 
@@ -228,22 +237,7 @@ intro && (
 
 <div className="relative flex h-full flex-col items-center justify-center text-center px-8">
 
-<img
-src="/logo.png"
-alt=""
-className={`
-w-64
-h-auto
-object-contain
-transition-all
-duration-1000
-drop-shadow-[0_0_60px_rgba(192,38,211,.8)]
-
-${introStep>=1
-?"opacity-100 scale-100 blur-0"
-:"opacity-0 scale-75 blur-xl"}
-`}
-/>
+<BrandLogo className="guest-intro-logo" />
 
 <h1
 className={`
@@ -336,10 +330,7 @@ Pripremamo meni...
 
 <div className="flex items-center gap-3">
 
-<img
-src="/logo.png"
-className="w-10 h-10"
-/>
+<BrandLogo className="guest-header-logo" />
 
 <h1 className="text-xl font-bold">
 Sto {tableId}
@@ -367,10 +358,10 @@ shadow-lg
 
 </div>
 
-<MenuCatalog items={menu} onAdd={add} />
+<MenuCatalog items={menu} onAdd={add} availableToAdd={availableToAdd} />
 {added && <div className="cart-toast" key={added.sequence} role="status" aria-live="polite">
-  <div><strong>Dodato u korpu</strong><span>{added.name}</span></div>
-  <button type="button" onClick={() => { setOpen(true); setAdded(null); }}>Otvori korpu</button>
+  <div><strong>{added.warning ? (added.unknown ? "Dostupnost nije potvrđena" : "Nema dovoljno na stanju") : "Dodato u korpu"}</strong><span>{added.warning ? added.name + " — pitajte konobara za više informacija." : added.name}</span></div>
+  {!added.warning && <button type="button" onClick={() => { setOpen(true); setAdded(null); }}>Otvori korpu</button>}
 </div>}
 
 {

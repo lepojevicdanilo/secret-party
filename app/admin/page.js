@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import useOrderSound from "@/lib/useOrderSound";
+import LiveStockAlerts from "@/components/StockAlerts";
+import { stockDeduction } from "@/lib/stockUnits";
 
 import { auth, db } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
@@ -11,6 +14,7 @@ import {
   doc,
   updateDoc,
   increment,
+  getDocs,
   deleteDoc
 } from "firebase/firestore";
 
@@ -20,8 +24,10 @@ export default function ClubAdmin() {
   const [filter, setFilter] = useState("SVE");
   const [newIds, setNewIds] = useState([]);
 
-  const prevRef = useRef([]);
-  const audioRef = useRef(null);
+  const prevRef = useRef(null);
+  const sound = useOrderSound();
+const notifyRef = useRef(sound.notify);
+useEffect(() => { notifyRef.current = sound.notify; }, [sound.notify]);
 
   const router = useRouter();
 const obrisiServirane = async () => {
@@ -54,24 +60,6 @@ const obrisiServirane = async () => {
     return () => unsub();
   }, [router]);
 
-  //  UNLOCK AUDIO
-  useEffect(() => {
-    const unlock = () => {
-      if (!audioRef.current) {
-        audioRef.current = new Audio("/notification.wav");
-        audioRef.current.volume = 1;
-      }
-
-      audioRef.current.play().catch(() => {});
-      audioRef.current.pause();
-
-      window.removeEventListener("click", unlock);
-    };
-
-    window.addEventListener("click", unlock);
-    return () => window.removeEventListener("click", unlock);
-  }, []);
-
   //  LIVE ORDERS ENGINE
   useEffect(() => {
     const unsub = onSnapshot(collection(db, "orders"), (snap) => {
@@ -81,19 +69,15 @@ const obrisiServirane = async () => {
         ...d.data()
       }));
 
-      const prev = prevRef.current;
+      const prev = prevRef.current || [];
 
-      const newOnes = data.filter(
+      const newOnes = prevRef.current === null ? [] : data.filter(
         o => !prev.some(p => p.id === o.id)
       );
 
       if (newOnes.length > 0) {
 
-        //  SOUND
-        if (audioRef.current) {
-          audioRef.current.currentTime = 0;
-          audioRef.current.play().catch(() => {});
-        }
+        notifyRef.current();
 
         //  VIBRATION
         if (navigator.vibrate) {
@@ -134,38 +118,18 @@ status
 
 console.log("PORUDZBINA:", order);
 console.log("ITEMI:", order.items);
-if(status==="Servirano"){
+if(status==="Servirano" && order.status !== "Servirano"){
 
 
-for(const item of order.items){
-
-
-await updateDoc(
-
-doc(
-db,
-"inventory",
-item.id
-),
-
-{
-
-quantity:
-increment(
--item.quantity
-)
-
+const inventory = await getDocs(collection(db, "inventory"));
+const normalize = name => String(name || "").trim().toLocaleLowerCase("sr");
+for (const item of order.items || []) {
+  const linked = inventory.docs.find(entry => entry.id === item.id || entry.data().menuId === item.id);
+  const matches = inventory.docs.filter(entry => normalize(entry.data().name) === normalize(item.name));
+  const entry = linked || (matches.length === 1 ? matches[0] : null);
+  if (entry) await updateDoc(entry.ref, { quantity: increment(-stockDeduction(entry.data(), item.quantity)) });
 }
-
-);
-
-
 }
-
-
-}
-
-
 };
 
   const filtered = orders.filter(o =>
@@ -175,6 +139,7 @@ increment(
   return (
     <main className="min-h-screen bg-[#100e17] text-white">
 
+      <div className="sound-control"><button type="button" onClick={sound.toggle} aria-pressed={sound.enabled}>{sound.enabled ? "Zvuk uključen" : "Uključi zvuk porudžbina"}</button>{sound.error && <span>Pregledač nije omogućio reprodukciju. Pokušajte ponovo.</span>}</div>
       {/* TOP BAR */}
       <div className="sticky top-0 z-50 bg-[#100e17]/80 backdrop-blur border-b border-white/10 p-3 flex justify-between items-center">
 
@@ -209,6 +174,7 @@ increment(
 
 
 
+      <LiveStockAlerts />
       {/* GRID */}
       <div className="grid gap-3 p-3">
 
