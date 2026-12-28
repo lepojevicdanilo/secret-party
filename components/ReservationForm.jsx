@@ -5,20 +5,20 @@ import { db } from "@/lib/firebase";
 import { localDay } from "@/lib/clubStudio";
 import TimeSelect from "@/components/TimeSelect";
 
-export default function ReservationForm({ staff = false, events = [] }) {
-  const [form, setForm] = useState({ name:"", phone:"", time:"", guests:2, source:staff ? "DM" : "Online", eventId:"", note:"" });
+export default function ReservationForm({ events = [] }) {
+  const [form, setForm] = useState({ name:"", phone:"", time:"", guests:2, source:"Online", eventId:"", note:"" });
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const field = (key, value) => setForm(f => ({ ...f, [key]:value }));
   const available = events.filter(e=>e.published && e.day >= localDay()).sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time));
   const preselected = useRef(false);
   useEffect(() => {
-    if (staff || preselected.current || !events.length) return;
+    if (preselected.current || !events.length) return;
     const id = new URLSearchParams(window.location.search).get("event");
     const event = events.find(e=>e.id===id && e.published && e.day>=localDay());
     if (event) setForm(f=>({...f,eventId:event.id,time:event.time || ""}));
     preselected.current = true;
-  }, [events, staff]);
+  }, [events]);
   function selectEvent(id) {
     const event = available.find(e=>e.id===id);
     setForm(f=>({...f,eventId:id,time:event?.time || ""}));
@@ -33,7 +33,7 @@ export default function ReservationForm({ staff = false, events = [] }) {
     try {
       await addDoc(collection(db, "reservations"), { ...form, day:event.day, eventTitle:event.title,
         name:form.name.trim(), phone:form.phone.trim(), guests:Number(form.guests), status:"Na čekanju", createdAt:Date.now() });
-      setMessage(staff ? "Rezervacija je evidentirana." : "Zahtev je poslat. Klub će potvrditi rezervaciju telefonom.");
+      setMessage("Zahtev je poslat. Klub će potvrditi rezervaciju telefonom.");
       setForm(f => ({ ...f, name:"", phone:"", note:"" }));
     } catch (err) { setMessage("Rezervacija nije poslata. " + (err.code ? "Kod greške: " + err.code : "Pokušajte ponovo.")); }
     finally { setBusy(false); }
@@ -47,9 +47,8 @@ export default function ReservationForm({ staff = false, events = [] }) {
     <label>Telefon<input required type="tel" maxLength={35} value={form.phone} onChange={e=>field("phone",e.target.value)} autoComplete="tel" placeholder="+381…"/></label>
     <TimeSelect value={form.time} onChange={v=>field("time",v)} required label="Vreme dolaska"/>
     <label>Broj gostiju<input required type="number" min="1" max="100" value={form.guests} onChange={e=>field("guests",e.target.value)}/></label>
-    {staff && <label>Izvor<select value={form.source} onChange={e=>field("source",e.target.value)}><option>DM</option><option>Telefon</option><option>Online</option><option>Lično</option></select></label>}
     <label>Napomena (opciono)<textarea maxLength={500} value={form.note} onChange={e=>field("note",e.target.value)}/></label>
-    <button disabled={busy || !available.length}>{staff ? "Evidentiraj rezervaciju" : "Pošalji zahtev"}</button>
+    <button disabled={busy || !available.length}>Pošalji zahtev</button>
     {message && <p role="status">{message}</p>}
   </form>;
 }

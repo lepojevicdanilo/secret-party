@@ -9,7 +9,7 @@ import { db } from "../../../lib/firebase";
 import {
   collection,
   onSnapshot,
-  addDoc, doc, query, where
+  addDoc, doc, query, where, runTransaction
 } from "firebase/firestore";
 
 
@@ -185,7 +185,6 @@ function remove(id){
 
 
  async function order(){
-  if (tableState.lastSessionId && !tableState.activeSessionId) { setServiceMessage("Zamolite konobara da započne novu sesiju stola."); return; }
   const unavailable = cart.find(item => { const stock = stockFor(item); return stock === null || item.quantity > stock; });
   if (unavailable) { warnStock(unavailable, stockFor(unavailable) === null); return; }
 
@@ -195,17 +194,19 @@ function remove(id){
 
   try {
 
-    await addDoc(
-      collection(db,"orders"),
-      {
-        table:String(tableId),
-        sessionId:tableState.activeSessionId || null,
-        items:cart,
-        total,
-        time:Date.now(),
-        status:"Čeka"
+    const tableRef=doc(db,"tables",String(tableId));
+    const orderRef=doc(collection(db,"orders"));
+    const sessionRef=doc(collection(db,"tableSessions"));
+    await runTransaction(db,async tx=>{
+      const snap=await tx.get(tableRef);
+      const state=snap.data() || {};
+      const sessionId=state.activeSessionId || sessionRef.id;
+      if(!state.activeSessionId) {
+        tx.set(sessionRef,{table:String(tableId),waiter:state.waiter || "",status:"Aktivna",startedAt:Date.now()});
+        tx.set(tableRef,{activeSessionId:sessionId,occupied:true},{merge:true});
       }
-    );
+      tx.set(orderRef,{table:String(tableId),sessionId,items:cart,total,time:Date.now(),status:"Čeka"});
+    });
 
 
     setCart([]);
@@ -220,7 +221,7 @@ function remove(id){
 
   } catch(error){
 
-    console.log("GRESKA ORDER:", error);
+    setServiceMessage("Porudžbina nije poslata. Pokušajte ponovo.");
 
   }
 

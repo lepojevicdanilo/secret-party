@@ -40,7 +40,7 @@ export default function TableBoard({ tables, tablesState, orders, requests = [],
       {statuses.map(s => <button key={s.id} data-status={s.id} className={"board-filter " + (filter === s.id ? "selected" : "")} onClick={() => setFilter(s.id)}><i />{s.label} <b>{board.filter(t => t.id === s.id).length}</b></button>)}
     </div>
     {view === "map" && <ClubFloorMap board={board} onSelect={onSelect} filter={filter} />}
-    <p className="board-hint">HOT znači da porudžbina čeka najmanje 10 minuta. Potrošnja se računa za trenutnu sesiju.</p>
+    <p className="board-hint">HOT znači da porudžbina čeka najmanje 10 minuta. Potrošnja se računa za trenutne goste.</p>
     {view === "list" && zones.map(zone => {
       const group = visible.filter(t => t.zone === zone).sort((a,b) => (Number(a.state.floorPosition) || a.table) - (Number(b.state.floorPosition) || b.table));
       if (!group.length) return null;

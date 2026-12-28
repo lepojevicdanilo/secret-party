@@ -5,7 +5,7 @@ import { db } from "@/lib/firebase";
 import TableBoard from "@/components/TableBoard";
 import StaffGuard from "@/components/StaffGuard";
 import ServiceQueue, { useServiceRequests } from "@/components/ServiceQueue";
-import { currentTableOrders, sumOrders, startTableSession, closeTableSession } from "@/lib/clubOperations";
+import { currentTableOrders, sumOrders, closeTableSession } from "@/lib/clubOperations";
 import { formatDin, orderTotal } from "@/lib/orderTotal";
 
 const tables = Array.from({ length: 70 }, (_, i) => i + 1);
@@ -62,12 +62,11 @@ function TablesContent() {
         </div>
         <div className="ops-actions"><button disabled={busy} onClick={() => run(save)}>Sačuvaj podatke</button></div>
         <div className="ops-actions">
-          {!state.activeSessionId ? <button disabled={busy} onClick={() => run(async () => { await save(); await startTableSession(selected, form.waiter, state.lastSessionId ? [] : current); })}>Započni sesiju</button>
-            : <button disabled={busy || pending || requests.some(r => Number(r.table) === selected && r.sessionId === state.activeSessionId)} onClick={() => run(() => closeTableSession(selected, state.activeSessionId, current))}>Zatvori sesiju</button>}
+          {state.activeSessionId && <button disabled={busy || pending || requests.some(r => Number(r.table) === selected && r.sessionId === state.activeSessionId)} onClick={() => run(() => closeTableSession(selected, state.activeSessionId, current))}>Oslobodi sto</button>}
           {!state.activeSessionId && <button disabled={busy} onClick={() => run(async () => { field("reservationName", ""); await setDoc(doc(db, "tables", String(selected)), { reservationName: "", occupied: false }, { merge: true }); })}>Očisti rezervaciju</button>}
         </div>
         {state.activeSessionId && pending && <p className="board-hint">Prvo servirajte sve porudžbine.</p>}
-        <div className="table-consumption"><span>Potrošnja trenutne sesije</span><strong>{formatDin(sumOrders(current))}</strong></div>
+        <div className="table-consumption"><span>Potrošnja stola</span><strong>{formatDin(sumOrders(current))}</strong></div>
         {current.map(o => <div className="ops-order" key={o.id}><strong>#{o.id.slice(0,6)} · {o.status}</strong>{(o.items || []).map((i, n) => <div key={n}>{i.name} × {i.quantity}</div>)}<b>{formatDin(orderTotal(o))}</b></div>)}
         {error && <p role="alert">{error}</p>}
       </section>

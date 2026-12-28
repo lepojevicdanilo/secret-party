@@ -5,14 +5,13 @@ import { db } from "@/lib/firebase";
 import StaffGuard from "@/components/StaffGuard";
 import DeleteAction from "@/components/DeleteAction";
 import PartyReset from "@/components/PartyReset";
-import ReservationForm from "@/components/ReservationForm";
 import { useCollection } from "@/lib/clubStudio";
 
 function Content() {
   const { rows, error } = useCollection("reservations");
   const { rows: events } = useCollection("clubEvents");
   const [eventId, setEventId] = useState("");
-  const [filter, setFilter] = useState("Aktivne");
+  const [filter, setFilter] = useState("Na čekanju");
   const [tables, setTables] = useState({});
   const [message, setMessage] = useState("");
   const visible = rows.filter(r => (!eventId || (eventId === "legacy" ? !r.eventId : r.eventId === eventId)) &&
@@ -40,7 +39,7 @@ function Content() {
       if(status==="Potvrđena") batch.set(doc(db,"tables",String(table)),{
         reservationId:r.id,reservationName:r.name,occupied:true
       },{merge:true});
-      await batch.commit(); setMessage(status==="Potvrđena" ? "Rezervacija je potvrđena i sto je označen kao zauzet." : "Status je sačuvan.");
+      await batch.commit(); if(status==="Potvrđena") setFilter("Na čekanju"); setMessage(status==="Potvrđena" ? "Rezervacija je potvrđena i sto je označen kao zauzet." : "Status je sačuvan.");
     }
     catch { setMessage("Izmena nije sačuvana."); }
   }
@@ -49,7 +48,7 @@ function Content() {
       <option value="">Sve žurke</option>{events.map(ev=><option key={ev.id} value={ev.id}>{ev.title}</option>)}
       {rows.some(r=>!r.eventId) && <option value="legacy">Bez povezane žurke</option>}
     </select></label>
-      <label>Status<select value={filter} onChange={e => setFilter(e.target.value)}>{["Aktivne","Na čekanju","Potvrđena","Otkazana","Sve"].map(x => <option key={x}>{x}</option>)}</select></label></div>
+      <label>Status<select value={filter} onChange={e => setFilter(e.target.value)}>{["Na čekanju","Potvrđena","Otkazana","Sve"].map(x => <option key={x}>{x}</option>)}</select></label></div>
     {error && <p role="alert">Pregled rezervacija nije dostupan.</p>}{message && <p role="status">{message}</p>}
     <div className="ops-cards">{visible.map(r => <article className="ops-card" key={r.id}>
       <p className="board-eyebrow">{r.status} · {r.source}</p><h3>{r.name}</h3><p>{r.eventTitle || events.find(e=>e.id===r.eventId)?.title || "Bez povezane žurke"} · {r.time} · {r.guests} gostiju</p>
@@ -59,7 +58,7 @@ function Content() {
     </article>)}</div>
     {!visible.length && <p className="board-hint">Nema rezervacija za izabrani prikaz.</p>}
     <PartyReset/>
-    <section className="ops-card"><h2>Unesi rezervaciju iz DM-a ili telefona</h2><ReservationForm staff events={events}/></section>
+
   </main>;
 }
 export default function Page() { return <StaffGuard><Content/></StaffGuard>; }

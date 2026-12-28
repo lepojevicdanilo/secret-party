@@ -33,7 +33,7 @@ export default function GuestExtras({ tableId, tableState, menu, cart, onAdd }) 
       <div className="ops-heading"><h2>Račun · sto {tableId}</h2><button onClick={()=>setBillOpen(false)}>Zatvori</button></div>
       {billError && <p>Račun trenutno nije dostupan.</p>}
       {current.map(o=><article className="ops-order" key={o.id}><b>{o.status}</b>{(o.items||[]).map((i,n)=><div className="report-line" key={n}><span>{i.name} × {i.quantity}</span><b>{formatDin(i.price*i.quantity)}</b></div>)}</article>)}
-      {!current.length && !billError && <p>Još nema porudžbina za ovu sesiju.</p>}
+      {!current.length && !billError && <p>Još nema porudžbina za ovaj sto.</p>}
       <div className="table-consumption"><span>Ukupno evidentirano</span><strong>{formatDin(current.reduce((s,o)=>s+orderTotal(o),0))}</strong></div>
       <p className="board-hint">Informativni pregled. Za naplatu pozovite konobara.</p>
     </section></div>}
