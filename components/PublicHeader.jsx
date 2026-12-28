@@ -12,6 +12,7 @@ export default function PublicHeader() {
       <nav className="sp-nav" aria-label="Navigacija">
         <Link href="/meni">Meni</Link>
         <Link href="/dogadjaji">Događaji</Link>
+        <Link href="/galerija">Galerija</Link>
         <Link href="/rezervacije">Rezervacije</Link>
         <Link href="/login" className="sp-login">Prijava osoblja</Link>
       </nav>

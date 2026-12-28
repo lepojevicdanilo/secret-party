@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import OfferBanner from "@/components/OfferBanner";
 import MenuCatalog from "@/components/MenuCatalog";
 
 export default function PublicMenu() {
@@ -20,6 +21,7 @@ export default function PublicMenu() {
         <div><p className="sp-eyebrow">Ponuda kluba</p><h2 id="menu-heading">Karta pića</h2></div>
         <span className="sp-menu-note">Cene u dinarima</span>
       </div>
+      <OfferBanner/>
       {state === "loading" && <p className="sp-message">Učitavanje menija…</p>}
       {state === "error" && <p className="sp-message">Meni trenutno nije dostupan. Pokušajte ponovo.</p>}
       {state === "ready" && !items.length && <p className="sp-message">Meni još nije objavljen.</p>}

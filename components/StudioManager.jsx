@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { addDoc, collection, doc, updateDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import GalleryManager from "@/components/GalleryManager";
 import TimeSelect from "@/components/TimeSelect";
 import { useCollection, themes, localDay } from "@/lib/clubStudio";
 
@@ -20,7 +21,7 @@ export default function StudioManager() {
   const [tab, setTab] = useState("Događaji");
   const { rows: events } = useCollection("clubEvents");
   const { rows: offers } = useCollection("clubOffers");
-  const { rows: gallery } = useCollection("clubGallery");
+  const gallery = [];
   const { rows: wall } = useCollection("partyWall");
   const { rows: settings } = useCollection("clubSettings");
   const [title, setTitle] = useState("");
@@ -64,9 +65,10 @@ export default function StudioManager() {
   return <section className="studio-panel">
     <div className="studio-tabs">{["Događaji","Ponude","Galerija","Party Wall","Tema"].map(t => <button key={t} aria-pressed={tab===t} onClick={() => {setTab(t);setMessage("");setTitle("");setDescription("");setDay("");setTime("");setEndDay(""); setEndTime("");}}>{t}</button>)}</div>
     {message && <p role="status">{message}</p>}
+    {tab === "Galerija" && <GalleryManager/>}
     {tab === "Tema" ? <div className="studio-form"><h2>Ambijent sajta</h2>{Object.entries(themes).map(([key,label]) =>
       <button key={key} aria-pressed={(settings.find(s=>s.id==="public")?.theme || "violet")===key} onClick={() => theme(key)}>{label}</button>)}</div> : <>
-      {tab !== "Party Wall" && <form className="studio-form" onSubmit={save}>
+      {tab !== "Party Wall" && tab !== "Galerija" && <form className="studio-form" onSubmit={save}>
         <h2>{tab === "Događaji" ? "Novi događaj" : tab === "Ponude" ? "Nova istaknuta ponuda" : "Dodaj fotografiju"}</h2>
         <label>Naslov<input required maxLength={100} value={title} onChange={e=>setTitle(e.target.value)}/></label>
         {tab !== "Galerija" && <label>Opis<textarea maxLength={600} value={description} onChange={e=>setDescription(e.target.value)}/></label>}
@@ -76,13 +78,13 @@ export default function StudioManager() {
         {tab === "Galerija" && <label>Fotografija<input key={fileKey} required type="file" accept="image/*" onChange={e=>setFile(e.target.files?.[0])}/></label>}
         <button disabled={busy}>Objavi</button>
       </form>}
-      <div className="ops-cards">{[...rows].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(r=><article className="ops-card" key={r.id}>
+      {tab !== "Galerija" && <div className="ops-cards">{[...rows].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(r=><article className="ops-card" key={r.id}>
         {tab === "Galerija" && <img className="studio-thumb" src={r.image} alt={r.title}/>}
         <h3>{r.title || r.song}</h3><p>{r.day || r.description || r.artist || ""}</p>
         {tab === "Party Wall" ? <div className="ops-actions"><button onClick={()=>update("partyWall",r.id,{status:"Odobreno"})}>Odobri</button><button onClick={()=>update("partyWall",r.id,{status:"Sakriveno"})}>Sakrij</button><p>{r.status}</p></div>
           : <button onClick={()=>update(tab==="Događaji"?"clubEvents":tab==="Ponude"?"clubOffers":"clubGallery",r.id,tab==="Ponude"?{active:!r.active}:{published:!r.published})}>
             {(tab==="Ponude"?r.active:r.published)?"Isključi":"Objavi ponovo"}</button>}
-      </article>)}</div>
+      </article>)}</div>}
     </>}
   </section>;
 }

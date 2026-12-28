@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { useCollection, activeOffer } from "@/lib/clubStudio";
+import OfferBanner from "@/components/OfferBanner";
 import { formatDin, orderTotal } from "@/lib/orderTotal";
 
 const pairings = [
@@ -15,7 +15,7 @@ export default function GuestExtras({ tableId, tableState, menu, cart, onAdd }) 
   const [billOpen,setBillOpen] = useState(false);
   const [orders,setOrders] = useState([]);
   const [billError,setBillError] = useState(false);
-  const { rows: offers } = useCollection("clubOffers");
+
   useEffect(() => onSnapshot(query(collection(db,"orders"),where("table","==",String(tableId))), snap => {
     setOrders(snap.docs.map(d=>({id:d.id,...d.data()}))); setBillError(false);
   },()=>setBillError(true)),[tableId]);
@@ -24,10 +24,10 @@ export default function GuestExtras({ tableId, tableState, menu, cart, onAdd }) 
     const rules = pairings.filter(([base])=>cart.some(i=>base.test(i.name)));
     return menu.filter(i=>rules.some(([,pair])=>pair.test(i.name)) && !cart.some(c=>c.id===i.id)).slice(0,3);
   },[cart,menu]);
-  const highlights = offers.filter(o=>activeOffer(o));
+
   return <div className="guest-extras">
     <button className="guest-bill-button" onClick={()=>setBillOpen(true)}>Pregled računa stola</button>
-    {highlights.length>0 && <section className="guest-offers"><h2>Istaknuto večeras</h2>{highlights.map(o=><p key={o.id}><b>{o.title}</b> · {o.description}</p>)}</section>}
+    <OfferBanner/>
     {suggested.length>0 && <section className="guest-offers"><h2>Uz vašu porudžbinu</h2><div className="studio-list">{suggested.map(i=><button key={i.id} onClick={()=>onAdd(i)}>{i.name} · {formatDin(i.price)} +</button>)}</div></section>}
     {billOpen && <div className="ops-overlay" onClick={()=>setBillOpen(false)}><section className="ops-dialog" role="dialog" aria-modal="true" aria-label="Račun stola" onClick={e=>e.stopPropagation()}>
       <div className="ops-heading"><h2>Račun · sto {tableId}</h2><button onClick={()=>setBillOpen(false)}>Zatvori</button></div>
