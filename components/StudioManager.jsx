@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { addDoc, collection, doc, updateDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import TimeSelect from "@/components/TimeSelect";
 import { useCollection, themes, localDay } from "@/lib/clubStudio";
 
 async function photoData(file) {
@@ -26,7 +27,8 @@ export default function StudioManager() {
   const [description, setDescription] = useState("");
   const [day, setDay] = useState("");
   const [time, setTime] = useState("");
-  const [end, setEnd] = useState("");
+  const [endDay, setEndDay] = useState("");
+  const [endTime, setEndTime] = useState("");
   const [file, setFile] = useState(null);
   const [fileKey, setFileKey] = useState(0);
   const [message, setMessage] = useState("");
@@ -37,7 +39,8 @@ export default function StudioManager() {
       if (tab === "Događaji") await addDoc(collection(db,"clubEvents"), { title:title.trim(), description, day, time, published:true, createdAt:Date.now() });
       if (tab === "Ponude") {
         const startsAt = day && time ? new Date(day+"T"+time).getTime() : null;
-        const endsAt = end ? new Date(end).getTime() : null;
+        const endsAt = endDay && endTime ? new Date(endDay+"T"+endTime).getTime() : null;
+        if ((endDay && !endTime) || (!endDay && endTime)) throw Error("Unesite datum i vreme kraja ponude.");
         if (startsAt && endsAt && endsAt <= startsAt) throw Error("Kraj mora biti posle početka.");
         await addDoc(collection(db,"clubOffers"), { title:title.trim(), description, startsAt, endsAt, active:true, createdAt:Date.now() });
       }
@@ -45,9 +48,9 @@ export default function StudioManager() {
         const image = await photoData(file);
         await addDoc(collection(db,"clubGallery"), { title:title.trim(), image, day:day || localDay(), published:true, createdAt:Date.now() });
       }
-      setTitle(""); setDescription(""); setDay(""); setTime(""); setEnd(""); setFile(null); setFileKey(k => k+1);
+      setTitle(""); setDescription(""); setDay(""); setTime(""); setEndDay(""); setEndTime(""); setFile(null); setFileKey(k => k+1);
       setMessage("Sačuvano i objavljeno.");
-    } catch (err) { setMessage(err.message === "Kraj mora biti posle početka." || err.message?.includes("slik") ? err.message : "Čuvanje nije uspelo."); }
+    } catch (err) { setMessage(err.message === "Kraj mora biti posle početka." || err.message === "Unesite datum i vreme kraja ponude." || err.message?.includes("slik") ? err.message : "Čuvanje nije uspelo."); }
     finally { setBusy(false); }
   }
   async function update(name,id,data) {
@@ -59,7 +62,7 @@ export default function StudioManager() {
   }
   const rows = tab === "Događaji" ? events : tab === "Ponude" ? offers : tab === "Galerija" ? gallery : wall;
   return <section className="studio-panel">
-    <div className="studio-tabs">{["Događaji","Ponude","Galerija","Party Wall","Tema"].map(t => <button key={t} aria-pressed={tab===t} onClick={() => {setTab(t);setMessage("");setTitle("");setDescription("");setDay("");setTime("");setEnd("");}}>{t}</button>)}</div>
+    <div className="studio-tabs">{["Događaji","Ponude","Galerija","Party Wall","Tema"].map(t => <button key={t} aria-pressed={tab===t} onClick={() => {setTab(t);setMessage("");setTitle("");setDescription("");setDay("");setTime("");setEndDay(""); setEndTime("");}}>{t}</button>)}</div>
     {message && <p role="status">{message}</p>}
     {tab === "Tema" ? <div className="studio-form"><h2>Ambijent sajta</h2>{Object.entries(themes).map(([key,label]) =>
       <button key={key} aria-pressed={(settings.find(s=>s.id==="public")?.theme || "violet")===key} onClick={() => theme(key)}>{label}</button>)}</div> : <>
@@ -68,8 +71,8 @@ export default function StudioManager() {
         <label>Naslov<input required maxLength={100} value={title} onChange={e=>setTitle(e.target.value)}/></label>
         {tab !== "Galerija" && <label>Opis<textarea maxLength={600} value={description} onChange={e=>setDescription(e.target.value)}/></label>}
         <div className="studio-fields"><label>{tab === "Ponude" ? "Početni datum (opciono)" : "Datum"}<input required={tab==="Događaji"} type="date" value={day} onChange={e=>setDay(e.target.value)}/></label>
-        {tab !== "Galerija" && <label>Vreme<input required={tab==="Događaji" || Boolean(day)} type="time" value={time} onChange={e=>setTime(e.target.value)}/></label>}</div>
-        {tab === "Ponude" && <label>Kraj ponude (opciono)<input type="datetime-local" value={end} onChange={e=>setEnd(e.target.value)}/></label>}
+        {tab !== "Galerija" && <TimeSelect required={tab==="Događaji" || Boolean(day)} value={time} onChange={setTime}/>}</div>
+        {tab === "Ponude" && <><label>Datum kraja ponude (opciono)<input type="date" value={endDay} onChange={e=>setEndDay(e.target.value)}/></label><TimeSelect label="Vreme kraja ponude" value={endTime} onChange={setEndTime}/></>}
         {tab === "Galerija" && <label>Fotografija<input key={fileKey} required type="file" accept="image/*" onChange={e=>setFile(e.target.files?.[0])}/></label>}
         <button disabled={busy}>Objavi</button>
       </form>}

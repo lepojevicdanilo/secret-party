@@ -442,3 +442,9 @@ html[data-club-theme=gold] .operations-page, html[data-club-theme=gold] .club-sh
 html[data-club-theme=teal] .operations-page, html[data-club-theme=teal] .club-shell { background-color:#101b1c; }
 html[data-club-theme=gold] .studio-form, html[data-club-theme=gold] .studio-panel, html[data-club-theme=gold] .studio-calendar { background:linear-gradient(145deg,#382c1d,#201a13); }
 html[data-club-theme=teal] .studio-form, html[data-club-theme=teal] .studio-panel, html[data-club-theme=teal] .studio-calendar { background:linear-gradient(145deg,#1c3638,#142426); }
+.time-select { border:0; padding:0; margin:0; min-width:0; }
+.time-select legend, .studio-event-filter { color:#cbb9dc; font-size:14px; margin-bottom:6px; }
+.time-select > div { display:flex; align-items:center; gap:7px; }
+.time-select select, .studio-event-filter select { background:#17111f; color:#fff; border:1px solid #a284bc55; padding:10px 12px; border-radius:10px; font-size:16px; }
+.time-select select { flex:1; min-width:0; }
+.studio-event-filter { display:grid; gap:6px; margin:12px 0; }
