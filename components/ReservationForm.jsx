@@ -35,7 +35,7 @@ export default function ReservationForm({ staff = false, events = [] }) {
         name:form.name.trim(), phone:form.phone.trim(), guests:Number(form.guests), status:"Na čekanju", createdAt:Date.now() });
       setMessage(staff ? "Rezervacija je evidentirana." : "Zahtev je poslat. Klub će potvrditi rezervaciju telefonom.");
       setForm(f => ({ ...f, name:"", phone:"", note:"" }));
-    } catch { setMessage("Rezervacija nije poslata. Pokušajte ponovo."); }
+    } catch (err) { setMessage("Rezervacija nije poslata. " + (err.code ? "Kod greške: " + err.code : "Pokušajte ponovo.")); }
     finally { setBusy(false); }
   }
   return <form className="studio-form" onSubmit={submit}>

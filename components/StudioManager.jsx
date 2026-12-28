@@ -50,15 +50,15 @@ export default function StudioManager() {
       }
       setTitle(""); setDescription(""); setDay(""); setTime(""); setEndDay(""); setEndTime(""); setFile(null); setFileKey(k => k+1);
       setMessage("Sačuvano i objavljeno.");
-    } catch (err) { setMessage(err.message === "Kraj mora biti posle početka." || err.message === "Unesite datum i vreme kraja ponude." || err.message?.includes("slik") ? err.message : "Čuvanje nije uspelo."); }
+    } catch (err) { setMessage(err.message === "Kraj mora biti posle početka." || err.message === "Unesite datum i vreme kraja ponude." || err.message?.includes("slik") ? err.message : "Čuvanje nije uspelo. " + (err.code ? "Kod greške: " + err.code : "Pokušajte ponovo.")); }
     finally { setBusy(false); }
   }
   async function update(name,id,data) {
-    try { await updateDoc(doc(db,name,id),data); setMessage("Izmena je sačuvana."); } catch { setMessage("Izmena nije sačuvana."); }
+    try { await updateDoc(doc(db,name,id),data); setMessage("Izmena je sačuvana."); } catch (err) { setMessage("Izmena nije sačuvana. " + (err.code || "")); }
   }
   async function theme(value) {
     try { await setDoc(doc(db,"clubSettings","public"),{ theme:value },{merge:true}); setMessage("Tema je promenjena."); }
-    catch { setMessage("Tema nije sačuvana."); }
+    catch (err) { setMessage("Tema nije sačuvana. " + (err.code || "")); }
   }
   const rows = tab === "Događaji" ? events : tab === "Ponude" ? offers : tab === "Galerija" ? gallery : wall;
   return <section className="studio-panel">
