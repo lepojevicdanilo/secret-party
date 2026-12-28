@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PublicHeader from "@/components/PublicHeader";
 import Monogram from "@/components/Monogram";
+import PublicClubContent from "@/components/PublicClubContent";
 import PublicMenu from "@/components/PublicMenu";
 import "./public.css";
 
@@ -18,7 +19,7 @@ export default function Home() {
           </div>
           <div className="sp-art" aria-hidden="true"><div className="sp-orbit orbit-one"/><div className="sp-orbit orbit-two"/><Monogram className="sp-art-letter" /></div>
         </section>
-        <PublicMenu />
+        <PublicClubContent/><PublicMenu />
         <footer className="sp-footer">Secret Party · Karta pića</footer>
       </div>
     </main>

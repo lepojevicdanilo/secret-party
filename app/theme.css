@@ -388,3 +388,57 @@ body::before, body::after { display: none; }
 .floor-call-dot { position:absolute; top:0; right:0; width:10px; height:10px; border-radius:50%; background:#fff2aa; border:1px solid #a85b22; }
 .floor-map-mobile-hint { display:none; color:#c7b4d7; font-size:12px; margin-top:8px; }
 @media(max-width:850px) { .floor-map-mobile-hint { display:block; } }
+/* Reservations, club content and organizer */
+.studio-public { width:min(620px,calc(100% - 32px)); margin:36px auto; }
+.studio-public h1 { font-size:clamp(36px,6vw,62px); font-weight:800; letter-spacing:-.06em; }
+.studio-public > p:not(.sp-eyebrow) { color:#cbbdd7; margin:10px 0 22px; }
+.studio-form, .studio-panel, .studio-calendar { border:1px solid #ae86d344; background:linear-gradient(145deg,#281d34,#1a1522); border-radius:20px; padding:clamp(16px,2.5vw,26px); margin:18px 0; color:#f5edff; }
+.studio-form { display:grid; gap:14px; }
+.studio-form label, .ops-card > label { display:grid; gap:6px; color:#cbb9dc; font-size:14px; }
+.studio-form input, .studio-form textarea, .studio-form select, .ops-card > label input, .ops-select input {
+  width:100%; min-width:0; padding:11px 12px; color:#fff; background:#17111f; border:1px solid #a284bc55; border-radius:10px; font-size:16px;
+}
+.studio-form textarea { min-height:80px; resize:vertical; }
+.studio-form button, .studio-tabs button, .studio-panel button, .studio-calendar button, .guest-bill-button, .guest-offers button {
+  background:#42285c; color:#f6e8ff; border:1px solid #b58cdb55; border-radius:11px; padding:10px 14px; font-weight:700; cursor:pointer;
+}
+.studio-form button, .studio-tabs button[aria-pressed=true], .studio-calendar button[aria-pressed=true] { background:#d6aaf4; color:#261632; }
+.studio-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; }
+.studio-tabs, .studio-list { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0; }
+.studio-list > article, .studio-list > p { border:1px solid #b08ace40; border-radius:13px; padding:12px; background:#271b32; }
+.studio-list h3, .studio-panel h2 { font-weight:750; }
+.studio-panel h2 { font-size:clamp(24px,3vw,34px); margin:4px 0 12px; }
+.studio-list a, .studio-panel > a, .ops-actions a { color:#e0b8ff; text-decoration:underline; }
+.studio-gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); gap:12px; }
+.studio-gallery figure { margin:0; overflow:hidden; border-radius:15px; background:#251a30; }
+.studio-gallery img, .studio-thumb { width:100%; height:180px; object-fit:cover; border-radius:12px; }
+.studio-gallery figcaption { padding:9px 12px; color:#d7c5e4; font-size:13px; }
+.calendar-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; text-transform:capitalize; }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; margin-top:12px; text-align:center; }
+.calendar-grid > span { color:#c2aed2; font-size:12px; }
+.calendar-grid button { min-width:0; padding:7px 2px; background:#21182b; }
+.calendar-grid button.has-event { border-color:#d3a1ff; background:#49305e; }
+.calendar-grid small { display:block; font-size:9px; font-weight:500; }
+.guest-extras { display:grid; gap:9px; margin:14px 0; }
+.guest-offers { border:1px solid #ac79df55; background:#291b36; border-radius:14px; padding:12px; }
+.guest-offers h2 { font-weight:750; margin-bottom:5px; }
+.goal-track { height:14px; border-radius:20px; background:#392c43; overflow:hidden; margin:12px 0; }
+.goal-track i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ae70f0,#78dfd4); transition:width .4s ease; }
+.organizer-dashboard > section { margin:18px 0; }
+.public-club-content { margin:16px auto; }
+@media(max-width:650px) {
+  .sp-header { flex-wrap:wrap; padding:12px 0; gap:8px; }
+  .sp-nav { gap:10px; flex-wrap:wrap; font-size:13px; }
+  .studio-panel, .studio-form, .studio-calendar { padding:14px; }
+  .calendar-grid { gap:3px; }
+}
+html[data-club-theme=gold] { --sp-accent:#f1ce83; --sp-bg:#17120e; }
+html[data-club-theme=teal] { --sp-accent:#8de8df; --sp-bg:#101b1c; }
+html[data-club-theme=gold] .sp-public { --accent:#f1ce83; --ink:#17120e; background:radial-gradient(ellipse at 85% 12%,#493421,transparent 40%),var(--ink); }
+html[data-club-theme=teal] .sp-public { --accent:#8de8df; --ink:#101b1c; background:radial-gradient(ellipse at 85% 12%,#1c4546,transparent 40%),var(--ink); }
+html[data-club-theme=gold] .sp-hero { background:linear-gradient(115deg,#2e2418,#38281a,#574025); }
+html[data-club-theme=teal] .sp-hero { background:linear-gradient(115deg,#172b2d,#1a3236,#205052); }
+html[data-club-theme=gold] .operations-page, html[data-club-theme=gold] .club-shell { background-color:#19140f; }
+html[data-club-theme=teal] .operations-page, html[data-club-theme=teal] .club-shell { background-color:#101b1c; }
+html[data-club-theme=gold] .studio-form, html[data-club-theme=gold] .studio-panel, html[data-club-theme=gold] .studio-calendar { background:linear-gradient(145deg,#382c1d,#201a13); }
+html[data-club-theme=teal] .studio-form, html[data-club-theme=teal] .studio-panel, html[data-club-theme=teal] .studio-calendar { background:linear-gradient(145deg,#1c3638,#142426); }

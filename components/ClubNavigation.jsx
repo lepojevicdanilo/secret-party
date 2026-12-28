@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Monogram from "@/components/Monogram";
 const pages = [
-  ["/admin", "Club Control"], ["/tables", "Stolovi"], ["/admin/waiter", "Konobar"],
+  ["/admin/organizer", "Organizator"], ["/admin/reservations", "Rezervacije"], ["/admin/manage", "Sadržaj"], ["/admin", "Club Control"], ["/tables", "Stolovi"], ["/admin/waiter", "Konobar"],
   ["/admin/tv", "TV"], ["/admin/sessions", "Sesije"], ["/admin/analytics", "Analitika"],
   ["/inventory", "Inventar"], ["/admin/menu", "Uredi meni"], ["/meni", "Javni meni"]
 ];

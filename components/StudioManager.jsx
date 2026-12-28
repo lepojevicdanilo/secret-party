@@ -1,0 +1,85 @@
+"use client";
+import { useState } from "react";
+import { addDoc, collection, doc, updateDoc, setDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useCollection, themes, localDay } from "@/lib/clubStudio";
+
+async function photoData(file) {
+  if (!file || !file.type.startsWith("image/")) throw Error("Izaberite sliku.");
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height); bitmap.close();
+  const data = canvas.toDataURL("image/webp", .72);
+  if (data.length > 850000) throw Error("Slika je prevelika. Izaberite manju sliku.");
+  return data;
+}
+export default function StudioManager() {
+  const [tab, setTab] = useState("Događaji");
+  const { rows: events } = useCollection("clubEvents");
+  const { rows: offers } = useCollection("clubOffers");
+  const { rows: gallery } = useCollection("clubGallery");
+  const { rows: wall } = useCollection("partyWall");
+  const { rows: settings } = useCollection("clubSettings");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [day, setDay] = useState("");
+  const [time, setTime] = useState("");
+  const [end, setEnd] = useState("");
+  const [file, setFile] = useState(null);
+  const [fileKey, setFileKey] = useState(0);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  async function save(e) {
+    e.preventDefault(); setBusy(true); setMessage("");
+    try {
+      if (tab === "Događaji") await addDoc(collection(db,"clubEvents"), { title:title.trim(), description, day, time, published:true, createdAt:Date.now() });
+      if (tab === "Ponude") {
+        const startsAt = day && time ? new Date(day+"T"+time).getTime() : null;
+        const endsAt = end ? new Date(end).getTime() : null;
+        if (startsAt && endsAt && endsAt <= startsAt) throw Error("Kraj mora biti posle početka.");
+        await addDoc(collection(db,"clubOffers"), { title:title.trim(), description, startsAt, endsAt, active:true, createdAt:Date.now() });
+      }
+      if (tab === "Galerija") {
+        const image = await photoData(file);
+        await addDoc(collection(db,"clubGallery"), { title:title.trim(), image, day:day || localDay(), published:true, createdAt:Date.now() });
+      }
+      setTitle(""); setDescription(""); setDay(""); setTime(""); setEnd(""); setFile(null); setFileKey(k => k+1);
+      setMessage("Sačuvano i objavljeno.");
+    } catch (err) { setMessage(err.message === "Kraj mora biti posle početka." || err.message?.includes("slik") ? err.message : "Čuvanje nije uspelo."); }
+    finally { setBusy(false); }
+  }
+  async function update(name,id,data) {
+    try { await updateDoc(doc(db,name,id),data); setMessage("Izmena je sačuvana."); } catch { setMessage("Izmena nije sačuvana."); }
+  }
+  async function theme(value) {
+    try { await setDoc(doc(db,"clubSettings","public"),{ theme:value },{merge:true}); setMessage("Tema je promenjena."); }
+    catch { setMessage("Tema nije sačuvana."); }
+  }
+  const rows = tab === "Događaji" ? events : tab === "Ponude" ? offers : tab === "Galerija" ? gallery : wall;
+  return <section className="studio-panel">
+    <div className="studio-tabs">{["Događaji","Ponude","Galerija","Party Wall","Tema"].map(t => <button key={t} aria-pressed={tab===t} onClick={() => {setTab(t);setMessage("");setTitle("");setDescription("");setDay("");setTime("");setEnd("");}}>{t}</button>)}</div>
+    {message && <p role="status">{message}</p>}
+    {tab === "Tema" ? <div className="studio-form"><h2>Ambijent sajta</h2>{Object.entries(themes).map(([key,label]) =>
+      <button key={key} aria-pressed={(settings.find(s=>s.id==="public")?.theme || "violet")===key} onClick={() => theme(key)}>{label}</button>)}</div> : <>
+      {tab !== "Party Wall" && <form className="studio-form" onSubmit={save}>
+        <h2>{tab === "Događaji" ? "Novi događaj" : tab === "Ponude" ? "Nova istaknuta ponuda" : "Dodaj fotografiju"}</h2>
+        <label>Naslov<input required maxLength={100} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+        {tab !== "Galerija" && <label>Opis<textarea maxLength={600} value={description} onChange={e=>setDescription(e.target.value)}/></label>}
+        <div className="studio-fields"><label>{tab === "Ponude" ? "Početni datum (opciono)" : "Datum"}<input required={tab==="Događaji"} type="date" value={day} onChange={e=>setDay(e.target.value)}/></label>
+        {tab !== "Galerija" && <label>Vreme<input required={tab==="Događaji" || Boolean(day)} type="time" value={time} onChange={e=>setTime(e.target.value)}/></label>}</div>
+        {tab === "Ponude" && <label>Kraj ponude (opciono)<input type="datetime-local" value={end} onChange={e=>setEnd(e.target.value)}/></label>}
+        {tab === "Galerija" && <label>Fotografija<input key={fileKey} required type="file" accept="image/*" onChange={e=>setFile(e.target.files?.[0])}/></label>}
+        <button disabled={busy}>Objavi</button>
+      </form>}
+      <div className="ops-cards">{[...rows].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(r=><article className="ops-card" key={r.id}>
+        {tab === "Galerija" && <img className="studio-thumb" src={r.image} alt={r.title}/>}
+        <h3>{r.title || r.song}</h3><p>{r.day || r.description || r.artist || ""}</p>
+        {tab === "Party Wall" ? <div className="ops-actions"><button onClick={()=>update("partyWall",r.id,{status:"Odobreno"})}>Odobri</button><button onClick={()=>update("partyWall",r.id,{status:"Sakriveno"})}>Sakrij</button><p>{r.status}</p></div>
+          : <button onClick={()=>update(tab==="Događaji"?"clubEvents":tab==="Ponude"?"clubOffers":"clubGallery",r.id,tab==="Ponude"?{active:!r.active}:{published:!r.published})}>
+            {(tab==="Ponude"?r.active:r.published)?"Isključi":"Objavi ponovo"}</button>}
+      </article>)}</div>
+    </>}
+  </section>;
+}

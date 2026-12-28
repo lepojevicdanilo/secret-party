@@ -1,4 +1,5 @@
 "use client";
+import GuestExtras from "@/components/GuestExtras";
 import MenuCatalog from "@/components/MenuCatalog";
 import useMenuStock from "@/lib/useMenuStock";
 import Monogram from "@/components/Monogram";
@@ -380,6 +381,7 @@ shadow-lg
   <button onClick={() => requestService("bill")} disabled={calls.some(r => r.type === "bill" && (r.sessionId || null) === (tableState.activeSessionId || null))}>Zatraži račun</button>
 </div>
 {serviceMessage && <div className="cart-toast" role="status">{serviceMessage}</div>}
+<GuestExtras tableId={tableId} tableState={tableState} menu={menu} cart={cart} onAdd={add}/>
 <MenuCatalog items={menu} onAdd={add} availableToAdd={availableToAdd} />
 {added && <div className="cart-toast" key={added.sequence} role="status" aria-live="polite">
   <div><strong>{added.warning ? (added.unknown ? "Dostupnost nije potvrđena" : "Nema dovoljno na stanju") : "Dodato u korpu"}</strong><span>{added.warning ? added.name + " — pitajte konobara za više informacija." : added.name}</span></div>
