@@ -9,6 +9,7 @@ import { nightDate } from "@/lib/clubOperations";
 import { useClubData } from "@/lib/useClubData";
 import { useServiceRequests } from "@/components/ServiceQueue";
 import ServiceQueue from "@/components/ServiceQueue";
+import PartyReset from "@/components/PartyReset";
 import VipProfiles from "@/components/VipProfiles";
 import TableBoard from "@/components/TableBoard";
 import { availableServings, stockThreshold } from "@/lib/stockUnits";
@@ -91,6 +92,7 @@ export default function OrganizerDashboard() {
     <TableBoard tables={tableNumbers} tablesState={tables} orders={orders} requests={requests} onSelect={t=>router.push("/tables?table="+t)}/>
     <ServiceQueue requests={requests} tablesState={tables}/>
     <VipProfiles/>
+    <PartyReset/>
     <section><h2>Poslednje aktivne porudžbine</h2><div className="ops-cards">{orders.filter(o=>o.status!=="Servirano").sort((a,b)=>b.time-a.time).slice(0,12).map(o=><article className="ops-card" key={o.id}><h3>Sto {o.table}</h3><p>{o.status}</p><strong>{formatDin(orderTotal(o))}</strong></article>)}</div></section>
     <section><h2>Izveštaji završenih večeri</h2>{history.map(n=><details className="ops-card session-details" key={n.id}><summary>{showTime(n.startedAt)} · {formatDin(n.report?.total)}</summary>{n.report && <Summary report={n.report}/>}</details>)}
       {!history.length && <p className="board-hint">Izveštaj se čuva kada završite prvo veče.</p>}</section>

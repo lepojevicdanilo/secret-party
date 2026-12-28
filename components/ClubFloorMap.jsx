@@ -103,7 +103,7 @@ export default function ClubFloorMap({ board, onSelect, filter = "all" }) {
         return <button key={t.table} type="button" className={"floor-table " + (editing ? "editing" : "") + (!editing && filter !== "all" && t.id !== filter ? " dimmed" : "")}
           data-status={t.id} style={{ left: p.x + "%", top: p.y + "%" }}
           aria-label={"Sto " + t.table + ", " + t.id + ", " + formatDin(t.total)}
-          title={"Sto " + t.table + " · " + formatDin(t.total) + (t.state.waiter ? " · " + t.state.waiter : "")}
+          title={"Sto " + t.table + " · " + formatDin(t.total) + (t.state.reservationName ? " · " + t.state.reservationName : "") + (t.state.waiter ? " · " + t.state.waiter : "")}
           onClick={() => !editing && onSelect(t.table)}
           onPointerDown={e => { if (editing) { dragging.current = t.table; e.currentTarget.setPointerCapture(e.pointerId); } }}
           onPointerMove={e => pointerMove(e, t.table)}
@@ -114,7 +114,7 @@ export default function ClubFloorMap({ board, onSelect, filter = "all" }) {
             const delta = { ArrowLeft: [-1,0], ArrowRight: [1,0], ArrowUp: [0,-1], ArrowDown: [0,1] }[e.key];
             if (delta) { e.preventDefault(); move(t.table, p.x + delta[0], p.y + delta[1]); }
           }}>
-          <span className="floor-table-top">{t.table}</span>{t.calls > 0 && <i className="floor-call-dot" />}
+          <span className="floor-table-top">{t.table}</span>{t.state.reservationName && !editing && <span className="floor-table-name">{t.state.reservationName}</span>}{t.calls > 0 && <i className="floor-call-dot" />}
         </button>;
       })}
     </div></div>

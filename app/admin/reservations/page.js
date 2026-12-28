@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import { doc, updateDoc } from "firebase/firestore";
+import { doc, getDoc, writeBatch } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import StaffGuard from "@/components/StaffGuard";
+import PartyReset from "@/components/PartyReset";
 import ReservationForm from "@/components/ReservationForm";
 import { useCollection } from "@/lib/clubStudio";
 
@@ -20,7 +21,18 @@ function Content() {
     const table = tables[r.id] ?? r.table ?? "";
     if (status === "Potvrđena" && (!Number.isInteger(Number(table)) || Number(table) < 1 || Number(table) > 70)) { setMessage("Izaberi broj stola od 1 do 70."); return; }
     if (status === "Potvrđena" && rows.some(x => x.id !== r.id && x.status === "Potvrđena" && x.day === r.day && String(x.table) === String(table) && x.time === r.time)) { setMessage("Sto je već potvrđen u tom terminu."); return; }
-    try { await updateDoc(doc(db,"reservations",r.id), { status, table:String(table), updatedAt:Date.now() }); setMessage("Status je sačuvan."); }
+    try {
+      const batch=writeBatch(db);
+      if(r.table && (status!=="Potvrđena" || String(r.table)!==String(table))) {
+        const oldRef=doc(db,"tables",String(r.table)), old=await getDoc(oldRef);
+        if(old.data()?.reservationId===r.id) batch.set(oldRef,{reservationId:null,reservationName:"",occupied:Boolean(old.data()?.activeSessionId)},{merge:true});
+      }
+      batch.update(doc(db,"reservations",r.id), { status, table:String(table), updatedAt:Date.now() });
+      if(status==="Potvrđena") batch.set(doc(db,"tables",String(table)),{
+        reservationId:r.id,reservationName:r.name,occupied:true
+      },{merge:true});
+      await batch.commit(); setMessage(status==="Potvrđena" ? "Rezervacija je potvrđena i sto je označen kao zauzet." : "Status je sačuvan.");
+    }
     catch { setMessage("Izmena nije sačuvana."); }
   }
   return <main className="operations-page"><p className="board-eyebrow">Osoblje</p><h1>Rezervacije po žurkama</h1>
@@ -37,6 +49,7 @@ function Content() {
       <div className="ops-actions"><button onClick={() => change(r,"Potvrđena")}>Potvrdi</button><button onClick={() => change(r,"Otkazana")}>Otkaži</button></div>
     </article>)}</div>
     {!visible.length && <p className="board-hint">Nema rezervacija za izabrani prikaz.</p>}
+    <PartyReset/>
     <section className="ops-card"><h2>Unesi rezervaciju iz DM-a ili telefona</h2><ReservationForm staff events={events}/></section>
   </main>;
 }

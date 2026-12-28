@@ -48,7 +48,7 @@ export default function TableBoard({ tables, tablesState, orders, requests = [],
         {group.map(t => <button key={t.table} className="table-tile" data-status={t.id} onClick={() => onSelect(t.table)}>
           <span className="tile-status"><i />{statuses.find(s => s.id === t.id)?.label}</span><strong>Sto {t.table}</strong>
           <span className="tile-total">{formatDin(t.total)}</span>
-          <span className="tile-detail">{t.minutes !== null ? t.minutes + " min čekanja" : t.state.waiter || t.state.reservationName || " "}</span>
+          <span className="tile-detail">{t.minutes !== null ? t.minutes + " min čekanja" : t.state.reservationName || t.state.waiter || " "}</span>
           {t.calls > 0 && <span className="tile-call">{t.calls} poziv(a)</span>}
         </button>)}
       </div></div>;
