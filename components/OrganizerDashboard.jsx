@@ -27,7 +27,7 @@ export default function OrganizerDashboard() {
   const router = useRouter();
   const { orders, tables } = useClubData();
   const requests = useServiceRequests();
-  const { rows: nights } = useCollection("partyNights");
+  const { rows: nights, error: nightsError, errorCode: nightsErrorCode, loading: nightsLoading } = useCollection("partyNights");
   const { rows: inventory } = useCollection("inventory");
   const { rows: reservations } = useCollection("reservations");
   const { rows: sessions } = useCollection("tableSessions");
@@ -55,7 +55,7 @@ export default function OrganizerDashboard() {
   const low = inventory.filter(i=>availableServings(i)!==null && availableServings(i)<=stockThreshold(i));
   const recent = orders.filter(o=>Number(o.time)>now-900000 && Number(o.time)<=now).length;
   const earlier = orders.filter(o=>Number(o.time)>now-1800000 && Number(o.time)<=now-900000).length;
-  async function run(fn) { if(busy)return;setBusy(true);setMessage("");try{await fn();}catch{setMessage("Izmena nije sačuvana. Pokušajte ponovo.");}finally{setBusy(false);} }
+  async function run(fn) { if(busy)return;setBusy(true);setMessage("");try{await fn();}catch(err){setMessage("Party Mode nije sačuvan. " + (err.code ? "Kod greške: " + err.code : "Pokušajte ponovo."));}finally{setBusy(false);} }
   async function start() {
     if (!Number.isFinite(Number(goal)) || Number(goal)<=0) {setMessage("Unesite pozitivan cilj.");return;}
     await addDoc(collection(db,"partyNights"),{status:"Aktivno",startedAt:Date.now(),goal:Number(goal)});
@@ -74,7 +74,9 @@ export default function OrganizerDashboard() {
         <div className="goal-track"><i style={{width:progress+"%"}}/></div><p>{Math.round(progress)}% cilja</p>
         <div className="ops-actions"><button disabled={busy} onClick={()=>run(finish)}>Završi veče i sačuvaj izveštaj</button></div></>
       : <><label className="ops-select">Cilj prometa u dinarima<input type="number" min="1" value={goal} onChange={e=>setGoal(e.target.value)}/></label>
-        <div className="ops-actions"><button disabled={busy} onClick={()=>run(start)}>Pokreni Party Mode</button></div></>}
+        <div className="ops-actions"><button disabled={busy || nightsLoading} onClick={()=>run(start)}>Pokreni Party Mode</button></div></>}
+      {nightsError && <p role="alert">Pregled večeri nije učitan. {nightsErrorCode && "Kod greške: " + nightsErrorCode}</p>}
+      {busy && <p role="status">Čuvanje večeri je u toku…</p>}
       {message && <p role="status">{message}</p>}
     </section>
     <section className="ops-card"><h2>Obaveštenja uživo</h2>
