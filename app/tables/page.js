@@ -1,527 +1,67 @@
 "use client";
-
 import { useEffect, useState } from "react";
+import { collection, doc, onSnapshot, setDoc, updateDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import TableBoard from "@/components/TableBoard";
-import { orderTotal, formatDin } from "@/lib/orderTotal";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth, db } from "@/lib/firebase";
-import { useRouter } from "next/navigation";
-
-import {
-  collection,
-  doc,
-  onSnapshot,
-  setDoc,
-  query,
-  where
-} from "firebase/firestore";
-
-
-export default function TablesPage() {
-
-
-  const router = useRouter();
-
-
-  const tables = Array.from(
-    {length:70},
-    (_,i)=>i+1
-  );
-
-
-  const [tablesState,setTablesState]=useState({});
-  const [orders,setOrders]=useState([]);
-
-  const [selectedTable,setSelectedTable]=useState(null);
-  const [reservationName,setReservationName]=useState("");
-
-
-
-  // AUTH
-
-  useEffect(()=>{
-
-    return onAuthStateChanged(
-      auth,
-      user=>{
-
-        if(!user){
-          router.push("/login");
-        }
-
-      }
-    );
-
-  },[router]);
-
-
-
-
-  // AKTIVNE PORUDZBINE
-
-  useEffect(()=>{
-
-
-    const q = collection(db, "orders");
-
-    return onSnapshot(
-      q,
-      snap=>{
-
-        setOrders(
-          snap.docs.map(d=>({
-            id:d.id,
-            ...d.data()
-          }))
-        );
-
-      }
-    );
-
-
-  },[]);
-
-
-
-
-
-  // STOLOVI
-
-  useEffect(()=>{
-
-
-    return onSnapshot(
-      collection(db,"tables"),
-      snap=>{
-
-
-        const data={};
-
-
-        snap.forEach(d=>{
-
-          data[d.id]=d.data();
-
-        });
-
-
-        setTablesState(data);
-
-
-      }
-    );
-
-
-  },[]);
-
-
-
-
-
-  const saveReservation=async()=>{
-
-
-    if(!selectedTable)
-      return;
-
-
-
-    await setDoc(
-
-      doc(
-        db,
-        "tables",
-        String(selectedTable)
-      ),
-
-      {
-        reservationName,
-        occupied:true
-      },
-
-      {
-        merge:true
-      }
-
-    );
-
-
-    // AUTOMATSKI ZATVARA MENI
-
-    setSelectedTable(null);
-
-
-  };
-
-
-
-
-
-  const clearReservation=async()=>{
-
-
-    if(!selectedTable)
-      return;
-
-
-
-    await setDoc(
-
-      doc(
-        db,
-        "tables",
-        String(selectedTable)
-      ),
-
-      {
-        reservationName:"",
-        occupied:false
-      },
-
-      {
-        merge:true
-      }
-
-    );
-
-
-    setReservationName("");
-
-  };
-
-
-
-
-
-
-
-  const openTable=(table)=>{
-
-
-    setSelectedTable(table);
-
-
-    setReservationName(
-      tablesState[table]?.reservationName || ""
-    );
-
-
-  };
-
-
-
-
-
-
-
-  const selectedOrders =
-    orders.filter(
-      o=>
-      Number(o.table)===Number(selectedTable)
-    );
-
-
-
-
-
-
-return (
-
-<main className="
-min-h-screen
-bg-[#100e17]
-text-white
-p-4
-">
-
-
-
-<h1 className="
-text-2xl
-font-bold
-mb-4
-">
-
- Stolovi
-
-</h1>
-
-
-
-
-
-<TableBoard tables={tables} tablesState={tablesState} orders={orders} onSelect={openTable} />
-
-{/* MODAL */}
-
-
-
-{
-selectedTable &&
-
-
-<div className="
-fixed
-inset-0
-bg-[#100e17]/70
-flex
-items-center
-justify-center
-z-50
-">
-
-
-<div className="
-bg-[#1b1624]
-rounded-xl
-p-5
-w-full
-max-w-md
-max-h-[90vh]
-overflow-y-auto
-">
-
-
-<button
-
-onClick={()=>{
-setSelectedTable(null)
-}}
-
-className="
-float-right
-text-xl
-"
-
->
-Zatvori
-</button>
-
-
-
-<h2 className="
-text-xl
-font-bold
-mb-4
-">
-
-Sto {selectedTable}
-
-</h2>
-
-
-
-
-<input
-
-value={reservationName}
-
-onChange={
-e=>setReservationName(e.target.value)
+import StaffGuard from "@/components/StaffGuard";
+import ServiceQueue, { useServiceRequests } from "@/components/ServiceQueue";
+import { currentTableOrders, sumOrders, startTableSession, closeTableSession } from "@/lib/clubOperations";
+import { formatDin, orderTotal } from "@/lib/orderTotal";
+
+const tables = Array.from({ length: 70 }, (_, i) => i + 1);
+function TablesContent() {
+  const [states, setStates] = useState({});
+  const [orders, setOrders] = useState([]);
+  const [selected, select] = useState(null);
+  const [form, setForm] = useState({});
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const requests = useServiceRequests();
+  useEffect(() => onSnapshot(collection(db, "tables"), snap => setStates(Object.fromEntries(snap.docs.map(d => [d.id, d.data()])))), []);
+  useEffect(() => onSnapshot(collection(db, "orders"), snap => setOrders(snap.docs.map(d => ({ id: d.id, ...d.data() })))), []);
+  function open(table) {
+    const state = states[table] || {};
+    setForm({ reservationName: state.reservationName || "", waiter: state.waiter || "", zone: state.zone || "Glavna sala", floorPosition: state.floorPosition || "" });
+    setError(""); select(table);
+  }
+  const state = states[selected] || {};
+  const current = selected ? currentTableOrders(orders, selected, state) : [];
+  const pending = current.some(o => o.status !== "Servirano");
+  async function run(action) {
+    if (busy) return;
+    setBusy(true); setError("");
+    try { await action(); } catch { setError("Izmena nije sačuvana. Pokušajte ponovo."); }
+    finally { setBusy(false); }
+  }
+  async function save() {
+    await setDoc(doc(db, "tables", String(selected)), { ...form, occupied: Boolean(form.reservationName || state.activeSessionId) }, { merge: true });
+    if (state.activeSessionId) await updateDoc(doc(db, "tableSessions", state.activeSessionId), { waiter: form.waiter });
+  }
+  function field(key, value) { setForm(prev => ({ ...prev, [key]: value })); }
+  return <main className="operations-page">
+    <TableBoard tables={tables} tablesState={states} orders={orders} requests={requests} onSelect={open} />
+    <ServiceQueue requests={requests} tablesState={states} />
+    {selected && <div className="ops-overlay" onClick={() => !busy && select(null)}>
+      <section className="ops-dialog" role="dialog" aria-modal="true" aria-label={"Sto " + selected} onClick={e => e.stopPropagation()}>
+        <div className="ops-heading"><div><p className="board-eyebrow">Upravljanje stolom</p><h2>Sto {selected}</h2></div><button onClick={() => select(null)} disabled={busy}>Zatvori</button></div>
+        <div className="ops-fields">
+          <label>Ime rezervacije<input value={form.reservationName} onChange={e => field("reservationName", e.target.value)} /></label>
+          <label>Konobar<input value={form.waiter} onChange={e => field("waiter", e.target.value)} /></label>
+          <label>Zona<select value={form.zone} onChange={e => field("zone", e.target.value)}><option>Glavna sala</option><option>VIP</option><option>Bašta</option></select></label>
+          <label>Redosled na mapi<input type="number" min="1" value={form.floorPosition} onChange={e => field("floorPosition", e.target.value)} /></label>
+        </div>
+        <div className="ops-actions"><button disabled={busy} onClick={() => run(save)}>Sačuvaj podatke</button></div>
+        <div className="ops-actions">
+          {!state.activeSessionId ? <button disabled={busy} onClick={() => run(async () => { await save(); await startTableSession(selected, form.waiter, state.lastSessionId ? [] : current); })}>Započni sesiju</button>
+            : <button disabled={busy || pending || requests.some(r => Number(r.table) === selected && r.sessionId === state.activeSessionId)} onClick={() => run(() => closeTableSession(selected, state.activeSessionId, current))}>Zatvori sesiju</button>}
+          {!state.activeSessionId && <button disabled={busy} onClick={() => run(async () => { field("reservationName", ""); await setDoc(doc(db, "tables", String(selected)), { reservationName: "", occupied: false }, { merge: true }); })}>Očisti rezervaciju</button>}
+        </div>
+        {state.activeSessionId && pending && <p className="board-hint">Prvo servirajte sve porudžbine.</p>}
+        <div className="table-consumption"><span>Potrošnja trenutne sesije</span><strong>{formatDin(sumOrders(current))}</strong></div>
+        {current.map(o => <div className="ops-order" key={o.id}><strong>#{o.id.slice(0,6)} · {o.status}</strong>{(o.items || []).map((i, n) => <div key={n}>{i.name} × {i.quantity}</div>)}<b>{formatDin(orderTotal(o))}</b></div>)}
+        {error && <p role="alert">{error}</p>}
+      </section>
+    </div>}
+  </main>;
 }
-
-placeholder="Ime rezervacije"
-
-className="
-w-full
-p-3
-rounded
-bg-[#100e17]
-mb-3
-"
-
-/>
-
-
-
-
-<button
-
-onClick={saveReservation}
-
-className="
-w-full
-bg-violet-500
-text-black
-p-3
-rounded
-mb-2
-"
-
->
-
- Sačuvaj rezervaciju
-
-</button>
-
-
-
-
-
-<button
-
-onClick={clearReservation}
-
-className="
-w-full
-bg-gray-600
-p-3
-rounded
-mb-5
-"
-
->
-
-Obriši Očisti
-
-</button>
-
-
-
-
-
-
-<h3 className="
-font-bold
-mb-2
-">
-
-Porudžbine
-
-</h3>
-
-
-
-<div className="table-consumption"><span>Ukupno evidentirano</span><strong>{formatDin(selectedOrders.reduce((sum, order) => sum + orderTotal(order), 0))}</strong></div>
-{
-selectedOrders.length===0 ?
-
-
-<p className="text-gray-400">
-Nema porudžbina
-</p>
-
-
-:
-
-selectedOrders.map(order=>(
-
-
-<div
-
-key={order.id}
-
-className="
-bg-[#100e17]
-rounded
-p-3
-mb-3
-"
-
-
->
-
-
-<div className="text-xs mb-2">
-
-Račun #{order.id.slice(0,6)}
-
-</div>
-
-
-
-{
-order.items?.map(
-(item,i)=>(
-
-
-<div
-
-key={i}
-
-className="
-flex
-justify-between
-"
-
->
-
-<span>
-
-{item.name}
-×
-{item.quantity}
-
-</span>
-
-
-<span>
-
-{
-item.price * item.quantity
-}
- din
-
-</span>
-
-
-</div>
-
-
-)
-
-)
-
-}
-
-
-
-
-<div className="
-border-t
-border-white/20
-mt-2
-pt-2
-font-bold
-flex
-justify-between
-">
-
-<span>
-Ukupno
-</span>
-
-<span>
-{formatDin(orderTotal(order))}
-</span>
-
-
-</div>
-
-
-</div>
-
-
-))
-
-
-}
-
-
-
-</div>
-
-
-</div>
-
-
-}
-
-
-
-</main>
-
-);
-
-
-}
+export default function TablesPage() { return <StaffGuard><TablesContent /></StaffGuard>; }

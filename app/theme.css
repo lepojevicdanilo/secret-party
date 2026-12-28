@@ -314,3 +314,48 @@ body::before, body::after { display: none; }
 }
 
 .sp-public .sp-art { display: grid; place-items: center; }
+/* Club operations */
+.operations-page, .tv-board { color:#f5efff; background:#100e17; min-height:100vh; padding:clamp(16px,3vw,42px); }
+.operations-page h1, .tv-board h1 { font-size:clamp(28px,4vw,48px); font-weight:800; line-height:1.12; margin:0 0 20px; }
+.operations-page h2, .tv-board h2, .service-queue h2 { font-size:clamp(20px,2.4vw,28px); font-weight:750; margin:12px 0; }
+.ops-heading, .tv-board header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.ops-heading h2, .ops-heading h1 { margin:0; }
+.floor-zone { margin:24px 0; }
+.floor-zone h2 { font-size:19px; color:#e0c8ff; font-weight:750; }
+.tile-call { color:#ffe59d; font-size:12px; font-weight:700; }
+.ops-overlay { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:14px; background:#090710bb; backdrop-filter:blur(5px); }
+.ops-dialog, .ops-card, .service-queue { background:linear-gradient(145deg,#231a31,#181421); border:1px solid #a98bd334; border-radius:20px; padding:20px; }
+.ops-dialog { width:min(100%,520px); max-height:92vh; overflow:auto; }
+.ops-fields, .ops-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:12px; margin:16px 0; }
+.ops-fields label, .ops-select, .ops-controls label { display:flex; flex-direction:column; gap:6px; color:#c9badb; font-size:14px; }
+.ops-fields input, .ops-fields select, .ops-select select, .ops-controls input { border:1px solid #8e75ad66; background:#17121f; color:#fff; border-radius:10px; padding:10px; min-width:0; }
+.ops-actions, .guest-service { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.ops-actions button, .ops-heading button, .ops-card button, .service-item button, .tv-board header button, .guest-service button, .ops-heading > button {
+  border:1px solid #a46ef166; background:#42265f; border-radius:11px; color:#fff; padding:10px 14px; font-weight:700; cursor:pointer;
+}
+.ops-actions button:disabled, .guest-service button:disabled { opacity:.5; cursor:not-allowed; }
+.ops-order { padding:12px 0; border-bottom:1px solid #ffffff18; font-size:14px; }
+.ops-cards, .report-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); gap:14px; margin:16px 0; }
+.ops-card { min-width:0; }
+.ops-card h3 { font-size:24px; font-weight:800; margin:6px 0; }
+.ops-card strong { display:block; color:#dfb9ff; font-size:20px; margin:12px 0; }
+.ops-card button { width:100%; margin-top:8px; }
+.service-queue { margin:24px 0; }
+.service-list { display:grid; gap:8px; }
+.service-item, .report-line { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #ffffff16; }
+.service-item p { color:#cbbada; font-size:14px; }
+.ops-select { max-width:340px; margin:20px 0; }
+.ops-controls label:has(input[type=checkbox]) { flex-direction:row; align-items:center; }
+.tv-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+.tv-hot { border-color:#ff805c; box-shadow:0 0 20px #ff6b3533; }
+.guest-service button { flex:1; text-align:center; }
+@media(max-width:650px) {
+  .ops-dialog { padding:15px; }
+  .tv-columns { grid-template-columns:1fr; }
+  .service-item { align-items:flex-start; }
+  .ops-card button, .ops-actions button, .guest-service button { min-height:44px; }
+}
+.stock-alert-item small { display:block; color:#c4b2d5; font-size:11px; margin-top:4px; }
+.club-shell:has(.tv-board) > .club-header { display:none; }
+.stock-alert-item { flex-wrap:wrap; } .stock-alert-item small { flex-basis:100%; }
+.session-details { margin:12px 0; } .session-details summary { cursor:pointer; color:#dfb9ff; }

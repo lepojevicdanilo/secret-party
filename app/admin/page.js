@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import useOrderSound from "@/lib/useOrderSound";
 import LiveStockAlerts from "@/components/StockAlerts";
-import { stockDeduction } from "@/lib/stockUnits";
+import { changeOrderStatus } from "@/lib/clubOperations";
 
 import { auth, db } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
@@ -31,26 +31,9 @@ useEffect(() => { notifyRef.current = sound.notify; }, [sound.notify]);
 
   const router = useRouter();
 const obrisiServirane = async () => {
-
-  const servirane = orders.filter(
-    order => order.status === "Servirano"
-  );
-
-
-  for (const order of servirane) {
-
-    await deleteDoc(
-      doc(db, "orders", order.id)
-    );
-
+  for (const order of orders.filter(o => o.status === "Servirano" && !o.archived)) {
+    await updateDoc(doc(db, "orders", order.id), { archived: true });
   }
-
-
-  console.log(
-    "Obrisano serviranih porudzbina:",
-    servirane.length
-  );
-
 };
   //  AUTH
   useEffect(() => {
@@ -96,44 +79,11 @@ const obrisiServirane = async () => {
     return () => unsub();
   }, []);
 
-const setStatus = async (id,status)=>{
-
-
-const order =
-orders.find(o=>o.id===id);
-
-
-
-await updateDoc(
-
-doc(db,"orders",id),
-
-{
-status
-}
-
-);
-
-
-
-console.log("PORUDZBINA:", order);
-console.log("ITEMI:", order.items);
-if(status==="Servirano" && order.status !== "Servirano"){
-
-
-const inventory = await getDocs(collection(db, "inventory"));
-const normalize = name => String(name || "").trim().toLocaleLowerCase("sr");
-for (const item of order.items || []) {
-  const linked = inventory.docs.find(entry => entry.id === item.id || entry.data().menuId === item.id);
-  const matches = inventory.docs.filter(entry => normalize(entry.data().name) === normalize(item.name));
-  const entry = linked || (matches.length === 1 ? matches[0] : null);
-  if (entry) await updateDoc(entry.ref, { quantity: increment(-stockDeduction(entry.data(), item.quantity)) });
-}
-}
+const setStatus = async (id, status) => {
+  await changeOrderStatus(orders.find(o => o.id === id), status);
 };
-
   const filtered = orders.filter(o =>
-    filter === "SVE" ? true : o.status === filter
+    !o.archived && (filter === "SVE" || o.status === filter)
   );
 
   return (
@@ -152,7 +102,7 @@ for (const item of order.items || []) {
   onClick={obrisiServirane}
   className="bg-violet-600 px-3 py-1 rounded text-xs font-bold"
 >
-  Obriši Obriši poslužene
+  Arhiviraj servirane
 </button>
           {["SVE", "Čeka", "U pripremi", "Servirano"].map(f => (
             <button

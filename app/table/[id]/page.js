@@ -8,7 +8,7 @@ import { db } from "../../../lib/firebase";
 import {
   collection,
   onSnapshot,
-  addDoc
+  addDoc, doc, query, where
 } from "firebase/firestore";
 
 
@@ -17,6 +17,21 @@ export default function TablePage({ params }) {
   const { id: tableId } = use(params);
   const [added, setAdded] = useState(null);
   const stockFor = useMenuStock();
+  const [tableState, setTableState] = useState({});
+  const [calls, setCalls] = useState([]);
+  const [serviceMessage, setServiceMessage] = useState("");
+  useEffect(() => onSnapshot(doc(db, "tables", String(tableId)), snap => setTableState(snap.data() || {})), [tableId]);
+  useEffect(() => onSnapshot(query(collection(db, "serviceRequests"), where("table", "==", String(tableId))), snap => {
+    setCalls(snap.docs.map(d => d.data()).filter(r => r.status === "Novo"));
+  }, () => {}), [tableId]);
+  useEffect(() => { if (!serviceMessage) return; const timer = setTimeout(() => setServiceMessage(""), 3500); return () => clearTimeout(timer); }, [serviceMessage]);
+  async function requestService(type) {
+    if (calls.some(r => r.type === type && (r.sessionId || null) === (tableState.activeSessionId || null))) return;
+    try {
+      await addDoc(collection(db, "serviceRequests"), { table: String(tableId), sessionId: tableState.activeSessionId || null, type, status: "Novo", time: Date.now() });
+      setServiceMessage(type === "bill" ? "Zahtev za račun je poslat." : "Konobar je obavešten.");
+    } catch { setServiceMessage("Poziv nije poslat. Pokušajte ponovo."); }
+  }
   const [menu,setMenu] = useState([]);
   const [cart,setCart] = useState([]);
   const [step, setStep] = useState(0);
@@ -169,6 +184,7 @@ function remove(id){
 
 
  async function order(){
+  if (tableState.lastSessionId && !tableState.activeSessionId) { setServiceMessage("Zamolite konobara da započne novu sesiju stola."); return; }
   const unavailable = cart.find(item => { const stock = stockFor(item); return stock === null || item.quantity > stock; });
   if (unavailable) { warnStock(unavailable, stockFor(unavailable) === null); return; }
 
@@ -182,6 +198,7 @@ function remove(id){
       collection(db,"orders"),
       {
         table:String(tableId),
+        sessionId:tableState.activeSessionId || null,
         items:cart,
         total,
         time:Date.now(),
@@ -358,6 +375,11 @@ shadow-lg
 
 </div>
 
+<div className="guest-service">
+  <button onClick={() => requestService("waiter")} disabled={calls.some(r => r.type === "waiter" && (r.sessionId || null) === (tableState.activeSessionId || null))}>Pozovi konobara</button>
+  <button onClick={() => requestService("bill")} disabled={calls.some(r => r.type === "bill" && (r.sessionId || null) === (tableState.activeSessionId || null))}>Zatraži račun</button>
+</div>
+{serviceMessage && <div className="cart-toast" role="status">{serviceMessage}</div>}
 <MenuCatalog items={menu} onAdd={add} availableToAdd={availableToAdd} />
 {added && <div className="cart-toast" key={added.sequence} role="status" aria-live="polite">
   <div><strong>{added.warning ? (added.unknown ? "Dostupnost nije potvrđena" : "Nema dovoljno na stanju") : "Dodato u korpu"}</strong><span>{added.warning ? added.name + " — pitajte konobara za više informacija." : added.name}</span></div>

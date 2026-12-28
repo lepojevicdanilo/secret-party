@@ -1,137 +1,48 @@
 "use client";
-import { orderTotal } from "@/lib/orderTotal";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { db } from "../../../lib/firebase";
-import { collection, onSnapshot } from "firebase/firestore";
-
-export default function Analytics() {
-
-  const [orders, setOrders] = useState([]);
-
-  useEffect(() => {
-
-    const unsub = onSnapshot(collection(db, "orders"), (snap) => {
-      setOrders(
-        snap.docs.map(d => ({
-          id: d.id,
-          ...d.data()
-        }))
-      );
-    });
-
-    return () => unsub();
-
-  }, []);
-
-  //  TOTAL REVENUE
-  const totalRevenue = orders.reduce(
-    (sum, o) => sum + orderTotal(o),
-    0
-  );
-
-  //  TOTAL ORDERS
-  const totalOrders = orders.length;
-
-  //  BEST SELLERS
-  const itemCount = {};
-
-  orders.forEach(order => {
-    order.items?.forEach(item => {
-      itemCount[item.name] =
-        (itemCount[item.name] || 0) + item.quantity;
-    });
-  });
-
-  const bestSelling = Object.entries(itemCount)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5);
-
-  //  TABLE REVENUE
-  const tableStats = {};
-
-  orders.forEach(order => {
-    tableStats[order.table] =
-      (tableStats[order.table] || 0) + orderTotal(order);
-  });
-const router = useRouter();
-
-useEffect(() => {
-  const unsub = onAuthStateChanged(auth, (user) => {
-    if (!user) {
-      router.push("/login");
+import { useEffect, useMemo, useState } from "react";
+import StaffGuard from "@/components/StaffGuard";
+import { useClubData } from "@/lib/useClubData";
+import { defaultNightDate, nightDate } from "@/lib/clubOperations";
+import { formatDin, orderTotal } from "@/lib/orderTotal";
+function AnalyticsContent() {
+  const { orders } = useClubData();
+  const [day, setDay] = useState("");
+  const [all, setAll] = useState(false);
+  useEffect(() => setDay(defaultNightDate()), []);
+  const report = useMemo(() => {
+    const selected = orders.filter(o => all || (day && nightDate(o.time) === day));
+    const served = selected.filter(o => o.status === "Servirano");
+    const timed = served.filter(o => Number(o.servedAt) >= Number(o.time) && Number(o.time) > 0);
+    const avgMinutes = timed.length ? Math.round(timed.reduce((sum,o) => sum + Number(o.servedAt) - Number(o.time), 0) / timed.length / 60000) : null;
+    const tables = {}, sessions = {}, items = {};
+    let total = 0;
+    for (const o of served) {
+      const value = orderTotal(o); total += value;
+      tables[o.table] = (tables[o.table] || 0) + value;
+      const key = o.sessionId || "legacy-" + o.table;
+      if (!sessions[key]) sessions[key] = { table: o.table, value: 0, legacy: !o.sessionId };
+      sessions[key].value += value;
+      for (const i of o.items || []) items[i.name] = (items[i.name] || 0) + Number(i.quantity || 0);
     }
-  });
-
-  return () => unsub();
-}, []);
-  return (
-    <main className="min-h-screen bg-[#100e17] text-white p-6">
-
-      <h1 className="text-2xl font-bold mb-6">
-         Analytics
-      </h1>
-
-      {/*  REVENUE */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-
-        <div className="bg-[#261e31] p-4 rounded">
-          <h2 className="text-gray-400">Zarada</h2>
-          <p className="text-2xl text-violet-400 font-bold">
-            {totalRevenue} din
-          </p>
-        </div>
-
-        <div className="bg-[#261e31] p-4 rounded">
-          <h2 className="text-gray-400">Porudžbine</h2>
-          <p className="text-2xl text-violet-400 font-bold">
-            {totalOrders}
-          </p>
-        </div>
-
-        <div className="bg-[#261e31] p-4 rounded">
-          <h2 className="text-gray-400">Prosečno po porudžbini</h2>
-          <p className="text-2xl text-violet-400 font-bold">
-            {totalOrders ? Math.round(totalRevenue / totalOrders) : 0} din
-          </p>
-        </div>
-
-      </div>
-
-      {/*  BEST SELLERS */}
-      <div className="bg-[#261e31] p-4 rounded mb-6">
-
-        <h2 className="text-lg font-bold mb-3">
-           Najprodavanije
-        </h2>
-
-        {bestSelling.map(([name, count]) => (
-          <div key={name} className="flex justify-between">
-            <span>{name}</span>
-            <span className="text-violet-400">{count}</span>
-          </div>
-        ))}
-
-      </div>
-
-      {/*  TABLE STATS */}
-      <div className="bg-[#261e31] p-4 rounded">
-
-        <h2 className="text-lg font-bold mb-3">
-           Promet po stolu
-        </h2>
-
-        {Object.entries(tableStats).map(([table, value]) => (
-          <div key={table} className="flex justify-between">
-            <span>Sto {table}</span>
-            <span className="text-violet-400">{value} din</span>
-          </div>
-        ))}
-
-      </div>
-
-    </main>
-  );
+    const sort = entries => entries.sort((a,b) => b[1] - a[1]);
+    return { selected: selected.length, served: served.length, total, avgMinutes, tables: sort(Object.entries(tables)),
+      items: sort(Object.entries(items)), sessions: Object.entries(sessions).sort((a,b) => b[1].value - a[1].value) };
+  }, [orders, day, all]);
+  return <main className="operations-page"><p className="board-eyebrow">Izveštaji</p><h1>Noćna analitika</h1>
+    <div className="ops-controls"><label>Datum večeri<input type="date" value={day} disabled={all} onChange={e => setDay(e.target.value)} /></label>
+      <label><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> Svi datumi</label></div>
+    <p className="board-hint">Veče traje od 18 do 6 časova po vremenu u Beogradu. Iznosi obuhvataju servirane porudžbine i ne potvrđuju naplatu.</p>
+    <div className="ops-cards">{[["Servirano", formatDin(report.total)], ["Porudžbine", report.selected], ["Servirane", report.served], ["Prosečno do serviranja", report.avgMinutes === null ? "Nema podataka" : report.avgMinutes + " min"],
+      ["Prosek servirane", formatDin(report.served ? Math.round(report.total / report.served) : 0)]].map(([label,value]) =>
+      <article className="ops-card" key={label}><p>{label}</p><strong>{value}</strong></article>)}</div>
+    <div className="report-grid">
+      <section className="ops-card"><h2>Najveća potrošnja po sesiji</h2>{report.sessions.slice(0,10).map(([id,s]) =>
+        <div className="report-line" key={id}><span>Sto {s.table} {s.legacy ? "· ranije" : ""}</span><b>{formatDin(s.value)}</b></div>)}</section>
+      <section className="ops-card"><h2>Potrošnja po stolu</h2>{report.tables.map(([table,value]) =>
+        <div className="report-line" key={table}><span>Sto {table}</span><b>{formatDin(value)}</b></div>)}</section>
+      <section className="ops-card"><h2>Najprodavanije</h2>{report.items.slice(0,10).map(([name,count]) =>
+        <div className="report-line" key={name}><span>{name}</span><b>{count}</b></div>)}</section>
+    </div>
+  </main>;
 }
+export default function AnalyticsPage() { return <StaffGuard><AnalyticsContent /></StaffGuard>; }

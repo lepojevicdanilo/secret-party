@@ -1,78 +1,54 @@
 "use client";
-
 import { useEffect, useState } from "react";
-import { orderTotal, formatDin } from "@/lib/orderTotal";
+import { currentTableOrders, sumOrders } from "@/lib/clubOperations";
+import { formatDin } from "@/lib/orderTotal";
 
 const statuses = [
-  { id: "free", label: "Slobodan" },
-  { id: "reserved", label: "Rezervisan" },
-  { id: "waiting", label: "Čeka" },
-  { id: "preparing", label: "U pripremi" },
-  { id: "hot", label: "HOT" }
+  { id: "free", label: "Slobodan" }, { id: "reserved", label: "Rezervisan" },
+  { id: "waiting", label: "Čeka" }, { id: "preparing", label: "U pripremi" }, { id: "hot", label: "HOT" }
 ];
-
-function tableStatus(table, reservation, orders, now) {
-  const active = orders.filter(order => Number(order.table) === table && order.status !== "Servirano");
-  const waiting = active.filter(order => order.status === "Čeka");
-  const oldest = waiting.reduce((time, order) => {
-    const stamp = Number(order.time);
-    return stamp > 0 ? Math.min(time, stamp) : time;
-  }, Infinity);
-  const minutes = now && Number.isFinite(oldest) ? Math.max(0, Math.floor((now - oldest) / 60000)) : null;
+function tableStatus(state, orders, now) {
+  const waiting = orders.filter(o => o.status === "Čeka");
+  const stamps = waiting.map(o => Number(o.time)).filter(t => t > 0);
+  const minutes = stamps.length && now ? Math.max(0, Math.floor((now - Math.min(...stamps)) / 60000)) : null;
   if (minutes !== null && minutes >= 10) return { id: "hot", minutes };
   if (waiting.length) return { id: "waiting", minutes };
-  if (active.length) return { id: "preparing", minutes: null };
-  if (reservation) return { id: "reserved", minutes: null };
+  if (orders.some(o => o.status === "U pripremi")) return { id: "preparing", minutes: null };
+  if (state.activeSessionId || state.occupied || state.reservationName) return { id: "reserved", minutes: null };
   return { id: "free", minutes: null };
 }
-
-export default function TableBoard({ tables, tablesState, orders, onSelect }) {
+export default function TableBoard({ tables, tablesState, orders, requests = [], onSelect }) {
   const [now, setNow] = useState(null);
   const [filter, setFilter] = useState("all");
-
-  useEffect(() => {
-    const refresh = () => setNow(Date.now());
-    refresh();
-    const interval = setInterval(refresh, 15000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const board = tables.map(table => ({
-    table,
-    reservation: tablesState[table]?.reservationName,
-    total: orders.filter(order => Number(order.table) === table).reduce((sum, order) => sum + orderTotal(order), 0),
-    ...tableStatus(table, tablesState[table]?.reservationName, orders, now)
-  }));
-  const counts = Object.fromEntries(statuses.map(status => [status.id, board.filter(t => t.id === status.id).length]));
-
-  return (
-    <section className="table-board" aria-label="Pregled stolova">
-      <div className="table-board-heading">
-        <div><p className="board-eyebrow">Uživo</p><h1>Mapa stolova</h1></div>
-        <span className="board-live"><i /> Aktivni pregled</span>
-      </div>
-      <div className="board-filters" aria-label="Filtriraj po statusu">
-        <button type="button" className={filter === "all" ? "board-filter selected" : "board-filter"} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>Svi <b>{board.length}</b></button>
-        {statuses.map(status => (
-          <button key={status.id} type="button" data-status={status.id} aria-pressed={filter === status.id}
-            className={filter === status.id ? "board-filter selected" : "board-filter"} onClick={() => setFilter(status.id)}>
-            <i /> {status.label} <b>{counts[status.id]}</b>
-          </button>
-        ))}
-      </div>
-      <p className="board-hint">HOT označava porudžbinu koja čeka 10 minuta ili duže. Potrošnja obuhvata sve sačuvane porudžbine za sto.</p>
-      <div className="board-grid">
-        {board.filter(t => filter === "all" || t.id === filter).map(t => (
-          <button type="button" key={t.table} className="table-tile" data-status={t.id} onClick={() => onSelect(t.table)}>
-            <span className="tile-status"><i />{statuses.find(s => s.id === t.id)?.label}</span>
-            <strong>Sto {t.table}</strong>
-            <span className="tile-total">Potrošnja: {formatDin(t.total)}</span>
-            <span className="tile-detail">{t.minutes !== null ? `${t.minutes} min čekanja` : t.reservation || " "}</span>
-          </button>
-        ))}
-      </div>
-      {board.filter(t => filter === "all" || t.id === filter).length === 0 && <p className="board-hint">Nema stolova s ovim statusom.</p>}
-    </section>
-  );
+  useEffect(() => { const refresh = () => setNow(Date.now()); refresh(); const timer = setInterval(refresh, 15000); return () => clearInterval(timer); }, []);
+  const board = tables.map(table => {
+    const state = tablesState[table] || {};
+    const current = currentTableOrders(orders, table, state);
+    return { table, state, total: sumOrders(current), zone: state.zone || "Glavna sala",
+      calls: requests.filter(r => Number(r.table) === table && (r.sessionId || null) === (state.activeSessionId || null)).length,
+      ...tableStatus(state, current, now) };
+  });
+  const zones = [...new Set(board.map(t => t.zone))].sort((a,b) => a === "VIP" ? -1 : b === "VIP" ? 1 : a.localeCompare(b, "sr"));
+  const visible = board.filter(t => filter === "all" || t.id === filter);
+  return <section className="table-board">
+    <div className="table-board-heading"><div><p className="board-eyebrow">Uživo</p><h1>Mapa stolova</h1></div><span className="board-live"><i /> Aktivni pregled</span></div>
+    <div className="board-filters">
+      <button className={"board-filter " + (filter === "all" ? "selected" : "")} onClick={() => setFilter("all")}>Svi <b>{board.length}</b></button>
+      {statuses.map(s => <button key={s.id} data-status={s.id} className={"board-filter " + (filter === s.id ? "selected" : "")} onClick={() => setFilter(s.id)}><i />{s.label} <b>{board.filter(t => t.id === s.id).length}</b></button>)}
+    </div>
+    <p className="board-hint">HOT znači da porudžbina čeka najmanje 10 minuta. Potrošnja se računa za trenutnu sesiju.</p>
+    {zones.map(zone => {
+      const group = visible.filter(t => t.zone === zone).sort((a,b) => (Number(a.state.floorPosition) || a.table) - (Number(b.state.floorPosition) || b.table));
+      if (!group.length) return null;
+      return <div className="floor-zone" key={zone}><h2>{zone}</h2><div className="board-grid">
+        {group.map(t => <button key={t.table} className="table-tile" data-status={t.id} onClick={() => onSelect(t.table)}>
+          <span className="tile-status"><i />{statuses.find(s => s.id === t.id)?.label}</span><strong>Sto {t.table}</strong>
+          <span className="tile-total">{formatDin(t.total)}</span>
+          <span className="tile-detail">{t.minutes !== null ? t.minutes + " min čekanja" : t.state.waiter || t.state.reservationName || " "}</span>
+          {t.calls > 0 && <span className="tile-call">{t.calls} poziv(a)</span>}
+        </button>)}
+      </div></div>;
+    })}
+    {!visible.length && <p className="board-hint">Nema stolova sa ovim statusom.</p>}
+  </section>;
 }
-

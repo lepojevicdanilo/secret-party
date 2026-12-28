@@ -24,6 +24,7 @@ export function StockAlerts({ items, showLink = false }) {
         {(expanded ? warnings : warnings.slice(0, 6)).map(item => (
           <div key={item.id} className={item.servings === 0 ? "stock-alert-item empty" : "stock-alert-item"}>
             <strong>{item.name}</strong><span>{item.servings === 0 ? "Nema na stanju" : item.servings + (isBottleStock(item) ? " doza" : " kom")}</span>
+            <small>Predlog dopune do praga rezerve · {Math.max(1, stockThreshold(item) * 2) - item.servings > 0 ? Math.max(1, stockThreshold(item) * 2) - item.servings : 0} {isBottleStock(item) ? "doza" : "kom"}</small>
           </div>
         ))}
       </div>

@@ -1,24 +1,13 @@
 import Link from "next/link";
 import Monogram from "@/components/Monogram";
-
 const pages = [
-  ["/admin", "Club Control"],
-  ["/tables", "Stolovi"],
-  ["/admin/analytics", "Analitika"],
-  ["/inventory", "Inventar"],
-  ["/admin/menu", "Uredi meni"],
-  ["/meni", "Javni meni"]
+  ["/admin", "Club Control"], ["/tables", "Stolovi"], ["/admin/waiter", "Konobar"],
+  ["/admin/tv", "TV"], ["/admin/sessions", "Sesije"], ["/admin/analytics", "Analitika"],
+  ["/inventory", "Inventar"], ["/admin/menu", "Uredi meni"], ["/meni", "Javni meni"]
 ];
-
 export default function ClubNavigation() {
-  return (
-    <header className="club-header">
-      <div className="club-header-inner">
-        <Link href="/" className="club-wordmark"><Monogram className="club-monogram" /><span>Secret Party</span></Link>
-        <nav className="club-nav" aria-label="Klupske stranice">
-          {pages.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}
-        </nav>
-      </div>
-    </header>
-  );
+  return <header className="club-header"><div className="club-header-inner">
+    <Link href="/" className="club-wordmark"><Monogram className="club-monogram" /><span>Secret Party</span></Link>
+    <nav className="club-nav" aria-label="Klupske stranice">{pages.map(([href,label]) => <Link key={href} href={href}>{label}</Link>)}</nav>
+  </div></header>;
 }
