@@ -571,3 +571,13 @@ html[data-club-theme=teal] .studio-form, html[data-club-theme=teal] .studio-pane
   .stage-beams,.stage-rings,.notify-toast { animation:none; }
   .home-gallery-grid img { transition:none; }
 }
+.album-toolbar { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:18px 0; }
+.album-toolbar label { display:grid; gap:6px; min-width:min(280px,100%); color:#d5bfe6; font-weight:650; }
+.album-toolbar select, .album-move { background:#1a1225; color:#f4e6ff; border:1px solid #b58bdb66; border-radius:11px; padding:10px 12px; }
+.album-actions, .photo-actions { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+.album-actions button { padding:9px 12px; border-radius:10px; background:#352348; color:#f0dcff; }
+.album-actions button:disabled { opacity:.45; cursor:default; }
+.photo-mark { display:flex; align-items:center; gap:5px; font-size:12px; color:#dec8ec; }
+.photo-mark input { width:16px; height:16px; }
+.album-move { width:100%; font-size:12px; padding:7px; }
+.photo-actions .delete-action { margin-top:0; }

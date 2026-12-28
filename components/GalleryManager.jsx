@@ -1,8 +1,8 @@
 "use client";
 import { useState } from "react";
-import { addDoc, collection, doc, updateDoc, deleteDoc } from "firebase/firestore";
+import { addDoc, collection, doc, updateDoc, writeBatch } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { localDay } from "@/lib/clubStudio";
+import { localDay, useCollection } from "@/lib/clubStudio";
 import useGallery from "@/lib/useGallery";
 import DatePicker from "@/components/DatePicker";
 import PhotoGallery from "@/components/PhotoGallery";
@@ -27,7 +27,9 @@ async function prepare(file) {
   } finally { bitmap.close(); }
 }
 export default function GalleryManager() {
-  const gallery=useGallery({publishedOnly:false});
+  const [album,setAlbum]=useState("");
+  const gallery=useGallery({publishedOnly:false,album});
+  const {rows:events}=useCollection("clubEvents");
   const [files,setFiles]=useState([]);
   const [title,setTitle]=useState("");
   const [day,setDay]=useState("");
@@ -55,15 +57,46 @@ export default function GalleryManager() {
     try { await updateDoc(doc(db,"clubGallery",p.id),{published:!p.published}); gallery.refresh(); }
     catch (err) {setProgress("Izmena nije sačuvana. "+(err.code || ""));}
   }
-  async function remove(p) {
-    try { await deleteDoc(doc(db,"clubGallery",p.id)); gallery.refresh(); setProgress("Fotografija je trajno obrisana."); }
-    catch(err) { setProgress("Brisanje nije uspelo. "+(err.code || "")); }
+  async function remove(ids) {
+    if(!ids.length) return;
+    gallery.removeLocal(ids);
+    try {
+      for(let i=0;i<ids.length;i+=400) {
+        const batch=writeBatch(db);
+        ids.slice(i,i+400).forEach(id=>batch.delete(doc(db,"clubGallery",id)));
+        await batch.commit();
+      }
+      setProgress("Obrisano fotografija: "+ids.length+".");
+    } catch(err) { setProgress("Brisanje nije završeno. "+(err.code || ""));gallery.refresh(); }
+  }
+  async function move(photo,name) {
+    if(!name) return;
+    try {
+      await updateDoc(doc(db,"clubGallery",photo.id),{title:name,caption:photo.caption || photo.title || ""});
+      gallery.refresh();setProgress("Fotografija je premeštena.");
+    } catch(err) { setProgress("Premeštanje nije uspelo. "+(err.code || "")); }
+  }
+  async function moveMany(ids,name) {
+    if(!ids.length || !name) return;
+    try {
+      const byId=new Map(gallery.photos.map(p=>[p.id,p]));
+      for(let i=0;i<ids.length;i+=400) {
+        const batch=writeBatch(db);
+        for(const id of ids.slice(i,i+400)) {
+          const p=byId.get(id);
+          batch.update(doc(db,"clubGallery",id),{title:name,caption:p?.caption || p?.title || ""});
+        }
+        await batch.commit();
+      }
+      gallery.refresh();setProgress("Premešteno fotografija: "+ids.length+".");
+    } catch(err) {gallery.refresh();setProgress("Premeštanje nije završeno. "+(err.code || ""));}
   }
   return <section><form className="studio-form" onSubmit={upload}><h2>Grupni unos fotografija</h2>
-    <label>Naslov albuma (opciono)<input value={title} maxLength={100} onChange={e=>setTitle(e.target.value)}/></label>
+    <label>Žurka<select value={events.some(e=>e.title===title) ? title : ""} onChange={e=>setTitle(e.target.value)}><option value="">Izaberi postojeću žurku</option>{events.map(e=><option key={e.id} value={e.title}>{e.title}</option>)}</select></label>
+    <label>Naziv albuma<input required value={title} maxLength={100} onChange={e=>setTitle(e.target.value)} placeholder="Ili upiši novi naziv žurke"/></label>
     <DatePicker label="Datum fotografija (opciono)" value={day} onChange={setDay}/>
     <label>Fotografije<input key={key} type="file" accept="image/*" multiple disabled={busy} onChange={e=>setFiles(Array.from(e.target.files || []))}/></label>
     <p>{files.length} izabranih fotografija</p><button disabled={busy || !files.length}>Objavi fotografije</button>
     {progress && <p role="status">{progress}</p>}
-  </form><PhotoGallery admin gallery={{...gallery,toggle,remove}}/></section>;
+  </form><PhotoGallery admin album={album} onAlbumChange={setAlbum} gallery={{...gallery,toggle,remove,move,moveMany}}/></section>;
 }
