@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import DeleteAction from "@/components/DeleteAction";
 import useGallery from "@/lib/useGallery";
 
 function downloadName(photo) {
@@ -27,7 +28,7 @@ export default function PhotoGallery({ admin = false, gallery }) {
         <img loading="lazy" src={p.thumbnail || p.image} alt={p.title || "Secret Party"}/>
         <span>{p.title || "Secret Party"}</span>
       </button>
-      {admin && <button className="photo-publish" onClick={()=>gallery.toggle(p)}>{p.published ? "Sakrij" : "Objavi"}</button>}
+      {admin && <div className="photo-actions"><button className="photo-publish" onClick={()=>gallery.toggle(p)}>{p.published ? "Sakrij" : "Objavi"}</button><DeleteAction name="fotografiju" onDelete={()=>gallery.remove(p)}/></div>}
     </article>)}</div>
     {error && <p role="alert">Galerija nije učitana. {error}</p>}
     {!loading && !photos.length && !error && <p className="board-hint">Još nema fotografija za prikaz.</p>}

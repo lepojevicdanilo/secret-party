@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
-import { addDoc, collection, doc, updateDoc } from "firebase/firestore";
+import { addDoc, collection, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { localDay } from "@/lib/clubStudio";
 import useGallery from "@/lib/useGallery";
+import DatePicker from "@/components/DatePicker";
 import PhotoGallery from "@/components/PhotoGallery";
 
 async function prepare(file) {
@@ -54,11 +55,15 @@ export default function GalleryManager() {
     try { await updateDoc(doc(db,"clubGallery",p.id),{published:!p.published}); gallery.refresh(); }
     catch (err) {setProgress("Izmena nije sačuvana. "+(err.code || ""));}
   }
+  async function remove(p) {
+    try { await deleteDoc(doc(db,"clubGallery",p.id)); gallery.refresh(); setProgress("Fotografija je trajno obrisana."); }
+    catch(err) { setProgress("Brisanje nije uspelo. "+(err.code || "")); }
+  }
   return <section><form className="studio-form" onSubmit={upload}><h2>Grupni unos fotografija</h2>
     <label>Naslov albuma (opciono)<input value={title} maxLength={100} onChange={e=>setTitle(e.target.value)}/></label>
-    <label>Datum fotografija<input type="date" value={day} onChange={e=>setDay(e.target.value)}/></label>
+    <DatePicker label="Datum fotografija (opciono)" value={day} onChange={setDay}/>
     <label>Fotografije<input key={key} type="file" accept="image/*" multiple disabled={busy} onChange={e=>setFiles(Array.from(e.target.files || []))}/></label>
     <p>{files.length} izabranih fotografija</p><button disabled={busy || !files.length}>Objavi fotografije</button>
     {progress && <p role="status">{progress}</p>}
-  </form><PhotoGallery admin gallery={{...gallery,toggle}}/></section>;
+  </form><PhotoGallery admin gallery={{...gallery,toggle,remove}}/></section>;
 }

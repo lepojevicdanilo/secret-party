@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { menuTone } from "@/lib/menuTone";
 import { formatDin } from "@/lib/orderTotal";
 
+const special = name => /specijal/i.test(String(name).normalize("NFD").replace(/[\u0300-\u036f]/g,""));
+
 export default function MenuCatalog({ items, onAdd, availableToAdd }) {
   const [category, setCategory] = useState("Sve");
   const [search, setSearch] = useState("");
@@ -14,7 +16,7 @@ export default function MenuCatalog({ items, onAdd, availableToAdd }) {
       if (!result.has(name)) result.set(name, []);
       result.get(name).push(item);
     }
-    return [...result.entries()].sort(([a], [b]) => a.localeCompare(b, "sr"));
+    return [...result.entries()].sort(([a], [b]) => Number(special(a)) - Number(special(b)) || a.localeCompare(b, "sr"));
   }, [items]);
   const term = search.trim().toLocaleLowerCase("sr");
   const visible = groups
@@ -33,14 +35,14 @@ export default function MenuCatalog({ items, onAdd, availableToAdd }) {
         <div className="catalog-filters" aria-label="Kategorije">
           {["Sve", ...groups.map(([name]) => name)].map(name => (
             <button type="button" key={name} aria-pressed={category === name}
-              className={category === name ? "catalog-filter active" : "catalog-filter"}
+              className={(category === name ? "catalog-filter active " : "catalog-filter ") + (special(name) ? "special-filter" : "")}
               onClick={() => setCategory(name)}>{name}</button>
           ))}
         </div>
       </div>
       {!visible.length && <p className="catalog-empty">Nema pića za izabrani prikaz.</p>}
       {visible.map(([name, drinks]) => (
-        <section className="catalog-group" key={name} data-status={menuTone(name)}>
+        <section className={"catalog-group " + (special(name) ? "catalog-special" : "")} key={name} data-status={special(name) ? "hot" : menuTone(name)}>
           <div className="catalog-group-heading"><h3>{name}</h3><span>{drinks.length} stavki</span></div>
           <div className="catalog-list">
             {drinks.map(item => {

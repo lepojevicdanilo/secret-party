@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
-import { addDoc, collection, doc, updateDoc, setDoc } from "firebase/firestore";
+import { addDoc, collection, doc, updateDoc, setDoc, deleteDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import DeleteAction from "@/components/DeleteAction";
+import DatePicker from "@/components/DatePicker";
 import GalleryManager from "@/components/GalleryManager";
 import TimeSelect from "@/components/TimeSelect";
 import { useCollection, themes, localDay } from "@/lib/clubStudio";
@@ -35,7 +37,9 @@ export default function StudioManager() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   async function save(e) {
-    e.preventDefault(); setBusy(true); setMessage("");
+    e.preventDefault();
+    if (tab==="Događaji" && (!day || !time)) {setMessage("Izaberite datum i vreme događaja.");return;}
+    setBusy(true); setMessage("");
     try {
       if (tab === "Događaji") await addDoc(collection(db,"clubEvents"), { title:title.trim(), description, day, time, published:true, createdAt:Date.now() });
       if (tab === "Ponude") {
@@ -72,9 +76,9 @@ export default function StudioManager() {
         <h2>{tab === "Događaji" ? "Novi događaj" : tab === "Ponude" ? "Nova istaknuta ponuda" : "Dodaj fotografiju"}</h2>
         <label>Naslov<input required maxLength={100} value={title} onChange={e=>setTitle(e.target.value)}/></label>
         {tab !== "Galerija" && <label>Opis<textarea maxLength={600} value={description} onChange={e=>setDescription(e.target.value)}/></label>}
-        <div className="studio-fields"><label>{tab === "Ponude" ? "Početni datum (opciono)" : "Datum"}<input required={tab==="Događaji"} type="date" value={day} onChange={e=>setDay(e.target.value)}/></label>
+        <div className="studio-fields"><DatePicker label={tab === "Ponude" ? "Početni datum (opciono)" : "Datum događaja"} value={day} onChange={setDay} clearable={tab!=="Događaji"}/>
         {tab !== "Galerija" && <TimeSelect required={tab==="Događaji" || Boolean(day)} value={time} onChange={setTime}/>}</div>
-        {tab === "Ponude" && <><label>Datum kraja ponude (opciono)<input type="date" value={endDay} onChange={e=>setEndDay(e.target.value)}/></label><TimeSelect label="Vreme kraja ponude" value={endTime} onChange={setEndTime}/></>}
+        {tab === "Ponude" && <><DatePicker label="Datum kraja ponude (opciono)" value={endDay} onChange={setEndDay}/><TimeSelect label="Vreme kraja ponude" value={endTime} onChange={setEndTime}/></>}
         {tab === "Galerija" && <label>Fotografija<input key={fileKey} required type="file" accept="image/*" onChange={e=>setFile(e.target.files?.[0])}/></label>}
         <button disabled={busy}>Objavi</button>
       </form>}
@@ -84,6 +88,7 @@ export default function StudioManager() {
         {tab === "Party Wall" ? <div className="ops-actions"><button onClick={()=>update("partyWall",r.id,{status:"Odobreno"})}>Odobri</button><button onClick={()=>update("partyWall",r.id,{status:"Sakriveno"})}>Sakrij</button><p>{r.status}</p></div>
           : <button onClick={()=>update(tab==="Događaji"?"clubEvents":tab==="Ponude"?"clubOffers":"clubGallery",r.id,tab==="Ponude"?{active:!r.active}:{published:!r.published})}>
             {(tab==="Ponude"?r.active:r.published)?"Isključi":"Objavi ponovo"}</button>}
+        <DeleteAction name={r.title || r.song || "stavku"} onDelete={async()=>{try{await deleteDoc(doc(db,tab==="Događaji"?"clubEvents":tab==="Ponude"?"clubOffers":"partyWall",r.id));setMessage("Stavka je obrisana.");}catch(err){setMessage("Brisanje nije uspelo. "+(err.code || ""));}}}/>
       </article>)}</div>}
     </>}
   </section>;

@@ -22,7 +22,7 @@ export default function EventShowcase() {
     {!loading && !error && !events.length && <p className="board-hint">Trenutno nema najavljenih žurki.</p>}
     <div className="event-cards">{events.filter(e=>!selected || e.id===selected).map(e=>{
       const [day,month]=dateParts(e.day);
-      return <article className="event-card" key={e.id}><div className="event-date"><b>{day}</b><span>{month}</span></div>
+      return <article className="event-card" key={e.id}><div className="event-cover" aria-hidden="true"><span>SECRET PARTY · LIVE</span></div><div className="event-date"><b>{day}</b><span>{month}</span></div>
         <div><p className="sp-eyebrow">Početak · {e.time}</p><h2>{e.title}</h2><p>{e.description}</p>
           <Link className="showcase-link" href={"/rezervacije?event="+encodeURIComponent(e.id)}>Rezerviši sto</Link></div></article>;
     })}</div>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { doc, getDoc, writeBatch } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import StaffGuard from "@/components/StaffGuard";
+import DeleteAction from "@/components/DeleteAction";
 import PartyReset from "@/components/PartyReset";
 import ReservationForm from "@/components/ReservationForm";
 import { useCollection } from "@/lib/clubStudio";
@@ -17,6 +18,14 @@ function Content() {
   const visible = rows.filter(r => (!eventId || (eventId === "legacy" ? !r.eventId : r.eventId === eventId)) &&
     (filter === "Sve" || (filter === "Aktivne" ? ["Na čekanju","Potvrđena"].includes(r.status) : r.status === filter)))
     .sort((a,b) => (a.eventTitle || "").localeCompare(b.eventTitle || "") || (a.time || "").localeCompare(b.time || ""));
+  async function remove(r) {
+    try {
+      const batch=writeBatch(db);
+      if(r.table) { const ref=doc(db,"tables",String(r.table)), snap=await getDoc(ref);
+        if(snap.data()?.reservationId===r.id) batch.set(ref,{reservationId:null,reservationName:"",occupied:Boolean(snap.data()?.activeSessionId)},{merge:true}); }
+      batch.delete(doc(db,"reservations",r.id)); await batch.commit();setMessage("Rezervacija je obrisana.");
+    } catch(err) {setMessage("Brisanje nije uspelo. "+(err.code || ""));}
+  }
   async function change(r, status) {
     const table = tables[r.id] ?? r.table ?? "";
     if (status === "Potvrđena" && (!Number.isInteger(Number(table)) || Number(table) < 1 || Number(table) > 70)) { setMessage("Izaberi broj stola od 1 do 70."); return; }
@@ -46,7 +55,7 @@ function Content() {
       <p className="board-eyebrow">{r.status} · {r.source}</p><h3>{r.name}</h3><p>{r.eventTitle || events.find(e=>e.id===r.eventId)?.title || "Bez povezane žurke"} · {r.time} · {r.guests} gostiju</p>
       <p><a href={"tel:"+r.phone}>{r.phone}</a></p>{r.note && <p>{r.note}</p>}
       <label>Sto<input type="number" min="1" max="70" value={tables[r.id] ?? r.table ?? ""} onChange={e => setTables(t => ({...t,[r.id]:e.target.value}))}/></label>
-      <div className="ops-actions"><button onClick={() => change(r,"Potvrđena")}>Potvrdi</button><button onClick={() => change(r,"Otkazana")}>Otkaži</button></div>
+      <div className="ops-actions"><button onClick={() => change(r,"Potvrđena")}>Potvrdi</button><button onClick={() => change(r,"Otkazana")}>Otkaži</button><DeleteAction name="rezervaciju" onDelete={()=>remove(r)}/></div>
     </article>)}</div>
     {!visible.length && <p className="board-hint">Nema rezervacija za izabrani prikaz.</p>}
     <PartyReset/>

@@ -37,6 +37,7 @@ export default function AdminMenu() {
 
   // DELETE ITEM
   async function removeItem(id) {
+    if (!window.confirm("Trajno obrisati ovu stavku menija?")) return;
     await deleteDoc(doc(db, "menu", id));
   }
 

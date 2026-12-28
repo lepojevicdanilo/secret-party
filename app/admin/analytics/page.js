@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import DatePicker from "@/components/DatePicker";
 import StaffGuard from "@/components/StaffGuard";
 import { useClubData } from "@/lib/useClubData";
 import { defaultNightDate, nightDate } from "@/lib/clubOperations";
@@ -29,7 +30,7 @@ function AnalyticsContent() {
       items: sort(Object.entries(items)), sessions: Object.entries(sessions).sort((a,b) => b[1].value - a[1].value) };
   }, [orders, day, all]);
   return <main className="operations-page"><p className="board-eyebrow">Izveštaji</p><h1>Noćna analitika</h1>
-    <div className="ops-controls"><label>Datum večeri<input type="date" value={day} disabled={all} onChange={e => setDay(e.target.value)} /></label>
+    <div className="ops-controls">{!all && <DatePicker label="Datum večeri" value={day} onChange={setDay}/>}
       <label><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> Svi datumi</label></div>
     <p className="board-hint">Veče traje od 18 do 6 časova po vremenu u Beogradu. Iznosi obuhvataju servirane porudžbine i ne potvrđuju naplatu.</p>
     <div className="ops-cards">{[["Servirano", formatDin(report.total)], ["Porudžbine", report.selected], ["Servirane", report.served], ["Prosečno do serviranja", report.avgMinutes === null ? "Nema podataka" : report.avgMinutes + " min"],

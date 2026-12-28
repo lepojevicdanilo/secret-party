@@ -378,7 +378,6 @@ shadow-lg
 
 <div className="guest-service">
   <button onClick={() => requestService("waiter")} disabled={calls.some(r => r.type === "waiter" && (r.sessionId || null) === (tableState.activeSessionId || null))}>Pozovi konobara</button>
-  <button onClick={() => requestService("bill")} disabled={calls.some(r => r.type === "bill" && (r.sessionId || null) === (tableState.activeSessionId || null))}>Zatraži račun</button>
 </div>
 {serviceMessage && <div className="cart-toast" role="status">{serviceMessage}</div>}
 <GuestExtras tableId={tableId} tableState={tableState} menu={menu} cart={cart} onAdd={add}/>
