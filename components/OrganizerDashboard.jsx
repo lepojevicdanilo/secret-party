@@ -4,6 +4,7 @@ import { addDoc, collection, doc, updateDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import DesignIcon from "@/components/DesignIcon";
+import LiveActivityChart from "@/components/LiveActivityChart";
 import { db } from "@/lib/firebase";
 import { useCollection, nightSummary, showTime, dateTime, localDay } from "@/lib/clubStudio";
 import { encodeNightReport, nightReportRows } from "@/lib/nightReport";
@@ -81,6 +82,7 @@ export default function OrganizerDashboard() {
       {[[ "Čeka 10+ min",waiting.length,"pulse","violet"],["Otvoreni pozivi",requests.length,"user","cyan"],["Zalihe za dopunu",low.length,"glass","lime"]].map(([label,value,icon,tone])=>
         <article className={"dashboard-metric "+tone} key={label}><DesignIcon name={icon} size={23}/><span>{label}</span><strong>{value}</strong></article>)}
     </div>
+    <LiveActivityChart orders={orders} now={now}/>
     <section className="ops-card party-mode"><p className="board-eyebrow">Party Mode</p><h2>{active?"Veče je aktivno":"Pokreni veče"}</h2>
       {active ? <><p>Početak · {showTime(active.startedAt)}</p><strong>{formatDin(report.total)} / {formatDin(active.goal)}</strong>
         <div className="goal-track"><i style={{width:progress+"%"}}/></div><p>{Math.round(progress)}% cilja</p>
