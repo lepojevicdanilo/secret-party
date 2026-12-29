@@ -3,8 +3,10 @@ import { useEffect, useState } from "react";
 import { addDoc, collection, doc, updateDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import DesignIcon from "@/components/DesignIcon";
 import { db } from "@/lib/firebase";
 import { useCollection, nightSummary, showTime, dateTime, localDay } from "@/lib/clubStudio";
+import { encodeNightReport, nightReportRows } from "@/lib/nightReport";
 import { nightDate } from "@/lib/clubOperations";
 import { useClubData } from "@/lib/useClubData";
 import { useServiceRequests } from "@/components/ServiceQueue";
@@ -20,8 +22,8 @@ function Summary({ report }) {
   return <div className="studio-report">
     <div className="ops-cards">{[["Servirano",formatDin(report.total)],["Porudžbine",report.orders],["Servirane",report.served],["Na čekanju / u pripremi",report.pending]].map(([label,value])=><article className="ops-card" key={label}><p>{label}</p><strong>{value}</strong></article>)}</div>
     <p className="board-hint">Potvrđeni gosti prema rezervacijama · {report.bookedGuests || 0}</p>
-    <div className="report-grid"><section className="ops-card"><h2>Najveća potrošnja</h2>{report.topTables.map(([t,v])=><div className="report-line" key={t}><span>Sto {t}</span><b>{formatDin(v)}</b></div>)}</section>
-      <section className="ops-card"><h2>Najtraženija pića</h2>{report.topDrinks.map(([n,v])=><div className="report-line" key={n}><span>{n}</span><b>{v}</b></div>)}</section><section className="ops-card"><h2>Potrošnja po konobaru</h2>{(report.waiters||[]).map(([n,v])=><div className="report-line" key={n}><span>{n}</span><b>{formatDin(v)}</b></div>)}</section></div>
+    <div className="report-grid"><section className="ops-card"><h2>Najveća potrošnja</h2>{nightReportRows(report.topTables).map(([t,v])=><div className="report-line" key={t}><span>Sto {t}</span><b>{formatDin(v)}</b></div>)}</section>
+      <section className="ops-card"><h2>Najtraženija pića</h2>{nightReportRows(report.topDrinks).map(([n,v])=><div className="report-line" key={n}><span>{n}</span><b>{v}</b></div>)}</section><section className="ops-card"><h2>Potrošnja po konobaru</h2>{nightReportRows(report.waiters).map(([n,v])=><div className="report-line" key={n}><span>{n}</span><b>{formatDin(v)}</b></div>)}</section></div>
   </div>;
 }
 export default function OrganizerDashboard() {
@@ -65,11 +67,20 @@ export default function OrganizerDashboard() {
   async function finish() {
     if (!window.confirm("Završiti veče i sačuvati izveštaj?")) return;
     const endedAt=Date.now();
-    await updateDoc(doc(db,"partyNights",active.id),{status:"Završeno",endedAt,report:makeReport(active.startedAt,endedAt)});
+    await updateDoc(doc(db,"partyNights",active.id),{status:"Završeno",endedAt,report:encodeNightReport(makeReport(active.startedAt,endedAt))});
     setMessage("Veče je završeno. Izveštaj je sačuvan.");
   }
   const progress = active && report ? Math.min(100,report.total/active.goal*100) : 0;
-  return <main className="operations-page organizer-dashboard"><p className="board-eyebrow">Secret Party</p><h1>Centar organizatora</h1>
+  return <main className="operations-page organizer-dashboard">
+    <header className="dashboard-masthead">
+      <div><p className="board-eyebrow">Secret Party · Club Control</p><h1>Centar organizatora</h1>
+        <p>Pregled rada kluba, stolova i aktuelnih obaveštenja.</p></div>
+      <span className="board-live"><i/> {active ? "Veče aktivno" : "Veče nije pokrenuto"}</span>
+    </header>
+    <div className="dashboard-metrics">
+      {[[ "Čeka 10+ min",waiting.length,"pulse","violet"],["Otvoreni pozivi",requests.length,"user","cyan"],["Zalihe za dopunu",low.length,"glass","lime"]].map(([label,value,icon,tone])=>
+        <article className={"dashboard-metric "+tone} key={label}><DesignIcon name={icon} size={23}/><span>{label}</span><strong>{value}</strong></article>)}
+    </div>
     <section className="ops-card party-mode"><p className="board-eyebrow">Party Mode</p><h2>{active?"Veče je aktivno":"Pokreni veče"}</h2>
       {active ? <><p>Početak · {showTime(active.startedAt)}</p><strong>{formatDin(report.total)} / {formatDin(active.goal)}</strong>
         <div className="goal-track"><i style={{width:progress+"%"}}/></div><p>{Math.round(progress)}% cilja</p>

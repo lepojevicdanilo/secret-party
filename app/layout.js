@@ -1,6 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./theme.css";
+import "./public.css";
+import "./design-system.css";
 import ClubTheme from "@/components/ClubTheme";
 
 const geistSans = Geist({

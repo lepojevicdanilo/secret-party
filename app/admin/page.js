@@ -1,239 +1,47 @@
 "use client";
-
 import { useEffect, useRef, useState } from "react";
-import useOrderSound from "@/lib/useOrderSound";
-import LiveStockAlerts from "@/components/StockAlerts";
-import { changeOrderStatus } from "@/lib/clubOperations";
-
+import { collection, onSnapshot, doc, updateDoc } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 import { useRouter } from "next/navigation";
-import {
-  collection,
-  onSnapshot,
-  doc,
-  updateDoc,
-  increment,
-  getDocs,
-  deleteDoc
-} from "firebase/firestore";
-
+import { changeOrderStatus } from "@/lib/clubOperations";
+import { formatDin, orderTotal } from "@/lib/orderTotal";
+import useOrderSound from "@/lib/useOrderSound";
+import LiveStockAlerts from "@/components/StockAlerts";
 export default function ClubAdmin() {
-
-  const [orders, setOrders] = useState([]);
-  const [filter, setFilter] = useState("SVE");
-  const [newIds, setNewIds] = useState([]);
-
-  const prevRef = useRef(null);
-  const sound = useOrderSound();
-const notifyRef = useRef(sound.notify);
-useEffect(() => { notifyRef.current = sound.notify; }, [sound.notify]);
-
-  const router = useRouter();
-const obrisiServirane = async () => {
-  for (const order of orders.filter(o => o.status === "Servirano" && !o.archived)) {
-    await updateDoc(doc(db, "orders", order.id), { archived: true });
-  }
-};
-  //  AUTH
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (user) => {
-      if (!user) router.push("/login");
-    });
-    return () => unsub();
-  }, [router]);
-
-  //  LIVE ORDERS ENGINE
-  useEffect(() => {
-    const unsub = onSnapshot(collection(db, "orders"), (snap) => {
-
-      const data = snap.docs.map(d => ({
-        id: d.id,
-        ...d.data()
-      }));
-
-      const prev = prevRef.current || [];
-
-      const newOnes = prevRef.current === null ? [] : data.filter(
-        o => !prev.some(p => p.id === o.id)
-      );
-
-      if (newOnes.length > 0) {
-
-        notifyRef.current();
-
-        //  VIBRATION
-        if (navigator.vibrate) {
-          navigator.vibrate([200, 100, 200]);
-        }
-
-        setNewIds(newOnes.map(o => o.id));
-
-        setTimeout(() => setNewIds([]), 4000);
+  const [orders,setOrders]=useState([]), [filter,setFilter]=useState("SVE");
+  const [newIds,setNewIds]=useState([]), [error,setError]=useState("");
+  const previous=useRef(null), timer=useRef(null);
+  const sound=useOrderSound(), notify=useRef(sound.notify), router=useRouter();
+  useEffect(()=>{notify.current=sound.notify;},[sound.notify]);
+  useEffect(()=>onAuthStateChanged(auth,user=>{if(!user)router.push("/login");}),[router]);
+  useEffect(()=>{
+    const stop=onSnapshot(collection(db,"orders"),snap=>{
+      const data=snap.docs.map(d=>({id:d.id,...d.data()}));
+      if(previous.current) {
+        const incoming=data.filter(o=>!o.archived && !previous.current.has(o.id));
+        if(incoming.length){notify.current();if(navigator.vibrate)navigator.vibrate([200,100,200]);
+          setNewIds(incoming.map(o=>o.id));clearTimeout(timer.current);timer.current=setTimeout(()=>setNewIds([]),4000);}
       }
-
-      prevRef.current = data;
-      setOrders(data);
-    });
-
-    return () => unsub();
-  }, []);
-
-const setStatus = async (id, status) => {
-  await changeOrderStatus(orders.find(o => o.id === id), status);
-};
-  const filtered = orders.filter(o =>
-    !o.archived && (filter === "SVE" || o.status === filter)
-  );
-
-  return (
-    <main className="min-h-screen bg-[#100e17] text-white">
-
-      <div className="sound-control"><button type="button" onClick={sound.toggle} aria-pressed={sound.enabled}>{sound.enabled ? "Zvuk uključen" : "Uključi zvuk porudžbina"}</button>{sound.error && <span>Pregledač nije omogućio reprodukciju. Pokušajte ponovo.</span>}</div>
-      {/* TOP BAR */}
-      <div className="sticky top-0 z-50 bg-[#100e17]/80 backdrop-blur border-b border-white/10 p-3 flex justify-between items-center">
-
-        <h1 className="text-xl font-bold tracking-widest text-violet-500">
-           CLUB CONTROL
-        </h1>
-
-        <div className="flex gap-2">
-<button
-  onClick={obrisiServirane}
-  className="bg-violet-600 px-3 py-1 rounded text-xs font-bold"
->
-  Arhiviraj servirane
-</button>
-          {["SVE", "Čeka", "U pripremi", "Servirano"].map(f => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`px-3 py-1 rounded text-xs transition
-                ${filter === f
-                  ? "bg-violet-600 text-white"
-                  : "bg-[#261e31] text-gray-300"
-                }`}
-            >
-              {f}
-            </button>
-          ))}
-
-        </div>
-
-      </div>
-
-
-
-      <LiveStockAlerts />
-      {/* GRID */}
-      <div className="grid gap-3 p-3">
-
-        {filtered.map(order => {
-
-          const isNew = newIds.includes(order.id);
-
-          return (
-            <div
-              key={order.id}
-              className={`
-                rounded-xl p-4 border transition-all
-
-                ${isNew
-                  ? "border-violet-500 shadow-lg shadow-violet-500/40 animate-pulse scale-[1.01]"
-                  : "border-white/10 bg-[#1b1624]"
-                }
-              `}
-            >
-
-              {/* HEADER */}
-              <div className="flex justify-between items-center mb-2">
-
-                <div>
-                  <div className="text-sm text-gray-400">
-                     Sto {order.table}
-                  </div>
-                  <div className="text-[10px] text-gray-500">
-                    #{order.id.slice(0, 6)}
-                  </div>
-                </div>
-
-                <div className={`
-                  text-xs font-bold px-2 py-1 rounded
-                  ${order.status === "Čeka" && "bg-violet-500 text-black"}
-                  ${order.status === "U pripremi" && "bg-violet-500 text-white"}
-                  ${order.status === "Servirano" && "bg-violet-500 text-black"}
-                `}>
-                  {order.status}
-                </div>
-
-              </div>
-
-              {/* ITEMS */}
-              <div className="space-y-1 text-sm mb-3">
-
-                {order.items?.map((i, idx) => (
-                  <div key={idx} className="flex justify-between">
-                    <span>{i.name} × {i.quantity}</span>
-                    <span className="text-violet-400">
-                      {i.price * i.quantity} din
-                    </span>
-                  </div>
-                ))}
-
-              </div>
-
-{/* TOTAL */}
-<div className="border-t border-white/10 pt-2 flex justify-between font-bold">
-
-  <span>Total</span>
-
-  <span className="text-violet-400">
-
-    {
-      order.total ??
-      order.items?.reduce(
-        (sum,item)=>
-          sum + (item.price * item.quantity),
-        0
-      )
-    } din
-
-  </span>
-
-</div>
-
-              {/* ACTIONS */}
-              <div className="flex gap-2 mt-3">
-
-                <button
-                  onClick={() => setStatus(order.id, "Čeka")}
-                  className="bg-violet-500 text-black px-3 py-1 rounded text-xs"
-                >
-                  Čeka
-                </button>
-
-                <button
-                  onClick={() => setStatus(order.id, "U pripremi")}
-                  className="bg-violet-600 px-3 py-1 rounded text-xs"
-                >
-                  Priprema
-                </button>
-
-                <button
-                  onClick={() => setStatus(order.id, "Servirano")}
-                  className="bg-violet-500 text-black px-3 py-1 rounded text-xs"
-                >
-                  OK
-                </button>
-
-              </div>
-
-            </div>
-          );
-        })}
-
-      </div>
-
-    </main>
-  );
+      previous.current=new Set(data.map(o=>o.id));setOrders(data);
+    },()=>setError("Porudžbine nisu učitane."));
+    return()=>{stop();clearTimeout(timer.current);};
+  },[]);
+  async function run(fn){try{setError("");await fn();}catch{setError("Izmena nije sačuvana. Pokušajte ponovo.");}}
+  const visible=orders.filter(o=>!o.archived && (filter==="SVE" || o.status===filter)).sort((a,b)=>Number(b.time)-Number(a.time));
+  return <main className="operations-page orders-workspace">
+    <div className="ops-heading"><div><p className="board-eyebrow">Rad kluba</p><h1>Porudžbine</h1></div>
+      <div className="ops-actions"><button onClick={sound.toggle} aria-pressed={sound.enabled}>{sound.enabled?"Zvuk uključen":"Uključi zvuk"}</button>
+      <button onClick={()=>run(async()=>{for(const o of orders.filter(o=>o.status==="Servirano" && !o.archived))await updateDoc(doc(db,"orders",o.id),{archived:true});})}>Arhiviraj servirane</button></div></div>
+    <div className="ops-actions order-filters">{["SVE","Čeka","U pripremi","Servirano"].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}</div>
+    {error && <p role="alert">{error}</p>}{sound.error && <p role="alert">Zvuk nije omogućen u pregledaču.</p>}
+    <LiveStockAlerts/>
+    {!visible.length && <p className="board-hint">Nema porudžbina za izabrani prikaz.</p>}
+    <div className="ops-cards">{visible.map(o=><article key={o.id} className={"ops-card order-card "+(newIds.includes(o.id)?"new-order":"")}>
+      <div className="order-card-head"><div><p className="board-eyebrow">Porudžbina</p><h2>Sto {o.table}</h2></div><span className="order-badge" data-status={o.status}>{o.status}</span></div>
+      <div className="order-items">{o.items?.map((i,n)=><div key={n}><span>{i.name} × {i.quantity}</span><b>{formatDin(Number(i.price)*Number(i.quantity))}</b></div>)}</div>
+      <div className="order-total"><span>Ukupno</span><strong>{formatDin(orderTotal(o))}</strong></div>
+      <div className="ops-actions">{[["Čeka","Čeka"],["U pripremi","Priprema"],["Servirano","Servirano"]].map(([status,label])=><button key={status} aria-pressed={o.status===status} onClick={()=>run(()=>changeOrderStatus(o,status))}>{label}</button>)}</div>
+    </article>)}</div>
+  </main>;
 }

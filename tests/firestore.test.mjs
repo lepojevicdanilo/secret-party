@@ -62,3 +62,13 @@ test("public menu and validated submissions",async()=>{
   await assertFails(setDoc(doc(db,"partyWall/bad"),{song:"x",artist:"",status:"Odobreno",createdAt:123}));
   await assertFails(getDoc(doc(db,"reservations/test")));
 });
+
+import { encodeNightReport } from "../lib/nightReport.js";
+import assert from "node:assert/strict";
+test("party night reports are accepted by Firestore",async()=>{
+  const db=dbFor("a");
+  const report={total:400,topTables:[["1",400]],topDrinks:[["Kola",2]],waiters:[["Ana",400]]};
+  await assert.rejects(async()=>setDoc(doc(db,"partyNights/nested"),{report}));
+  await assertSucceeds(setDoc(doc(db,"partyNights/valid"),{status:"Završeno",report:encodeNightReport(report)}));
+  assert.equal((await getDoc(doc(db,"partyNights/valid"))).data().report.topTables[0].value,400);
+});

@@ -2,7 +2,6 @@
 import PublicHeader from "@/components/PublicHeader";
 import ReservationForm from "@/components/ReservationForm";
 import { useCollection, localDay } from "@/lib/clubStudio";
-import "../public.css";
 export default function ReservationsPage() {
   const { rows, error, errorCode, loading } = useCollection("clubEvents");
   const events = rows.filter(e => e.published && e.day >= localDay()).sort((a,b) => a.day.localeCompare(b.day));

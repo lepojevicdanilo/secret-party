@@ -1,6 +1,5 @@
 import PublicHeader from "@/components/PublicHeader";
 import PublicMenu from "@/components/PublicMenu";
-import "../public.css";
 
 export const metadata = { title: "Karta pića | Secret Party" };
 

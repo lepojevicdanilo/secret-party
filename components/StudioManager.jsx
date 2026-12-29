@@ -71,7 +71,7 @@ export default function StudioManager() {
     {message && <p role="status">{message}</p>}
     {tab === "Galerija" && <GalleryManager/>}
     {tab === "Tema" ? <div className="studio-form"><h2>Ambijent sajta</h2>{Object.entries(themes).map(([key,label]) =>
-      <button key={key} aria-pressed={(settings.find(s=>s.id==="public")?.theme || "violet")===key} onClick={() => theme(key)}>{label}</button>)}</div> : <>
+      <button key={key} aria-pressed={(settings.find(s=>s.id==="public")?.theme || "lime")===key} onClick={() => theme(key)}>{label}</button>)}</div> : <>
       {tab !== "Party Wall" && tab !== "Galerija" && <form className="studio-form" onSubmit={save}>
         <h2>{tab === "Događaji" ? "Novi događaj" : tab === "Ponude" ? "Nova istaknuta ponuda" : "Dodaj fotografiju"}</h2>
         <label>Naslov<input required maxLength={100} value={title} onChange={e=>setTitle(e.target.value)}/></label>
