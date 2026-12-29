@@ -382,3 +382,18 @@ html[data-club-theme=violet] { --night-accent:#c5a6ff; }
   .sp-public .catalog-tools { padding:12px; }
 }
 @media(prefers-reduced-motion:reduce) { .sp-public .catalog-row,.sp-public .photo-open img { transition:none; } }
+/* Accessible foregrounds for public actions */
+.sp-public .showcase-link, .sp-public .showcase-link:hover,
+.sp-public .showcase-link:focus-visible {
+  background:var(--night-accent); color:#101318; border:1px solid var(--night-accent);
+}
+.sp-public .sp-primary, .sp-public .sp-primary:hover,
+.sp-public .studio-form button, .sp-public .studio-form button:hover {
+  color:#101318; background:var(--night-accent);
+}
+.sp-public .cinema-primary, .sp-public .cinema-primary:hover,
+.sp-public .cinema-secondary:hover { color:#101318; background:var(--scene-light,#c4ff48); }
+.sp-public .showcase-secondary a { color:#f3f4ef; background:#20242b; border-color:#ffffff35; }
+.sp-public .showcase-secondary a:hover { color:#fff; background:#30353d; }
+.sp-public .sp-nav a:hover, .sp-public .sp-login:hover { color:#f3f4ef; }
+.sp-public .studio-event-filter select { color:#f3f4ef; background:#171c22; }

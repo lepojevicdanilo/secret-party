@@ -9,6 +9,6 @@ export default function PublicClubContent() {
       <div className="home-event-list">{upcoming.slice(0,3).map(e=><Link key={e.id} href={"/rezervacije?event="+encodeURIComponent(e.id)}>
         <span>{e.day} · {e.time}</span><strong>{e.title}</strong><small>Rezerviši sto →</small></Link>)}</div>
       <Link className="showcase-link" href="/dogadjaji">Svi događaji</Link></section>}
-    <section className="showcase-secondary"><Link href="/galerija">Galerija žurki</Link><Link href="/dogadjaji">Događaji i Party Wall</Link></section>
+    <section className="showcase-secondary"><Link href="/galerija">Galerija žurki</Link><Link href="/dogadjaji">Svi događaji</Link></section>
   </div>;
 }

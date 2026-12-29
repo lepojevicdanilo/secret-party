@@ -24,7 +24,6 @@ export default function StudioManager() {
   const { rows: events } = useCollection("clubEvents");
   const { rows: offers } = useCollection("clubOffers");
   const gallery = [];
-  const { rows: wall } = useCollection("partyWall");
   const { rows: settings } = useCollection("clubSettings");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -65,14 +64,14 @@ export default function StudioManager() {
     try { await setDoc(doc(db,"clubSettings","public"),{ theme:value },{merge:true}); setMessage("Tema je promenjena."); }
     catch (err) { setMessage("Tema nije sačuvana. " + (err.code || "")); }
   }
-  const rows = tab === "Događaji" ? events : tab === "Ponude" ? offers : tab === "Galerija" ? gallery : wall;
+  const rows = tab === "Događaji" ? events : tab === "Ponude" ? offers : tab === "Galerija" ? gallery : [];
   return <section className="studio-panel">
-    <div className="studio-tabs">{["Događaji","Ponude","Galerija","Party Wall","Tema"].map(t => <button key={t} aria-pressed={tab===t} onClick={() => {setTab(t);setMessage("");setTitle("");setDescription("");setDay("");setTime("");setEndDay(""); setEndTime("");}}>{t}</button>)}</div>
+    <div className="studio-tabs">{["Događaji","Ponude","Galerija","Tema"].map(t => <button key={t} aria-pressed={tab===t} onClick={() => {setTab(t);setMessage("");setTitle("");setDescription("");setDay("");setTime("");setEndDay(""); setEndTime("");}}>{t}</button>)}</div>
     {message && <p role="status">{message}</p>}
     {tab === "Galerija" && <GalleryManager/>}
     {tab === "Tema" ? <div className="studio-form"><h2>Ambijent sajta</h2>{Object.entries(themes).map(([key,label]) =>
       <button key={key} aria-pressed={(settings.find(s=>s.id==="public")?.theme || "lime")===key} onClick={() => theme(key)}>{label}</button>)}</div> : <>
-      {tab !== "Party Wall" && tab !== "Galerija" && <form className="studio-form" onSubmit={save}>
+      {tab !== "Galerija" && <form className="studio-form" onSubmit={save}>
         <h2>{tab === "Događaji" ? "Novi događaj" : tab === "Ponude" ? "Nova istaknuta ponuda" : "Dodaj fotografiju"}</h2>
         <label>Naslov<input required maxLength={100} value={title} onChange={e=>setTitle(e.target.value)}/></label>
         {tab !== "Galerija" && <label>Opis<textarea maxLength={600} value={description} onChange={e=>setDescription(e.target.value)}/></label>}
@@ -85,10 +84,9 @@ export default function StudioManager() {
       {tab !== "Galerija" && <div className="ops-cards">{[...rows].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(r=><article className="ops-card" key={r.id}>
         {tab === "Galerija" && <img className="studio-thumb" src={r.image} alt={r.title}/>}
         <h3>{r.title || r.song}</h3><p>{r.day || r.description || r.artist || ""}</p>
-        {tab === "Party Wall" ? <div className="ops-actions"><button onClick={()=>update("partyWall",r.id,{status:"Odobreno"})}>Odobri</button><button onClick={()=>update("partyWall",r.id,{status:"Sakriveno"})}>Sakrij</button><p>{r.status}</p></div>
-          : <button onClick={()=>update(tab==="Događaji"?"clubEvents":tab==="Ponude"?"clubOffers":"clubGallery",r.id,tab==="Ponude"?{active:!r.active}:{published:!r.published})}>
+        {<button onClick={()=>update(tab==="Događaji"?"clubEvents":tab==="Ponude"?"clubOffers":"clubGallery",r.id,tab==="Ponude"?{active:!r.active}:{published:!r.published})}>
             {(tab==="Ponude"?r.active:r.published)?"Isključi":"Objavi ponovo"}</button>}
-        <DeleteAction name={r.title || r.song || "stavku"} onDelete={async()=>{try{await deleteDoc(doc(db,tab==="Događaji"?"clubEvents":tab==="Ponude"?"clubOffers":"partyWall",r.id));setMessage("Stavka je obrisana.");}catch(err){setMessage("Brisanje nije uspelo. "+(err.code || ""));}}}/>
+        <DeleteAction name={r.title || r.song || "stavku"} onDelete={async()=>{try{await deleteDoc(doc(db,tab==="Događaji"?"clubEvents":"clubOffers",r.id));setMessage("Stavka je obrisana.");}catch(err){setMessage("Brisanje nije uspelo. "+(err.code || ""));}}}/>
       </article>)}</div>}
     </>}
   </section>;

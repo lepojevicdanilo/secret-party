@@ -2,7 +2,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCollection, localDay } from "@/lib/clubStudio";
-import PartyWall from "@/components/PartyWall";
 function dateParts(day) {
   const d=new Date(day+"T12:00:00Z");
   if (Number.isNaN(d.getTime())) return ["",""];
@@ -27,6 +26,5 @@ export default function EventShowcase() {
           <Link className="showcase-link" href={"/rezervacije?event="+encodeURIComponent(e.id)}>Rezerviši sto</Link></div></article>;
     })}</div>
     <div className="showcase-secondary"><Link href="/galerija">Pogledaj galeriju žurki</Link></div>
-    <PartyWall/>
   </div>;
 }
