@@ -1,0 +1,8 @@
+.git
+.next
+node_modules
+.test-tools
+.firebase-backups
+.firebase-*
+.env*
+*.log

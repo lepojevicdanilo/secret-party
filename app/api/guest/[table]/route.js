@@ -9,7 +9,7 @@ async function tableId(params) {
 }
 export async function GET(request,{params}) {
   try {
-    const table=await tableId(params),{db}=adminServices();
+    const table=await tableId(params),{db}=await adminServices();
     const state=(await db.doc("tables/"+table).get()).data()||{};
     const orders=state.activeSessionId ? await db.collection("orders").where("table","==",table).where("sessionId","==",state.activeSessionId).get() : null;
     const inv=await db.collection("inventory").get();
@@ -20,7 +20,7 @@ export async function GET(request,{params}) {
 }
 export async function POST(request,{params}) {
   try {
-    const table=await tableId(params),body=await request.json(),{db}=adminServices();
+    const table=await tableId(params),body=await request.json(),{db}=await adminServices();
     if(body.action==="call") {
       if(!["waiter","bill"].includes(body.type)) bad("Neispravan poziv.");
       const state=(await db.doc("tables/"+table).get()).data()||{};
