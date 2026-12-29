@@ -1,5 +1,5 @@
 import ClubNavigation from "@/components/ClubNavigation";
-
-export default function ClubLayout({ children }) {
-  return <div className="club-shell"><ClubNavigation />{children}</div>;
+import StaffGuard from "@/components/StaffGuard";
+export default function ClubLayout({children}) {
+  return <StaffGuard><div className="club-shell"><ClubNavigation/>{children}</div></StaffGuard>;
 }

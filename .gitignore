@@ -42,3 +42,8 @@ next-env.d.ts
 
 .vercel
 .env*
+/.test-tools/
+/.firebase-backups/
+firestore-debug.log
+firebase-debug.log
+ui-debug.log

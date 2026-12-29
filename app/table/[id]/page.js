@@ -17,19 +17,20 @@ export default function TablePage({ params }) {
 
   const { id: tableId } = use(params);
   const [added, setAdded] = useState(null);
-  const stockFor = useMenuStock();
+  const stockFor = useMenuStock(tableId);
   const [tableState, setTableState] = useState({});
-  const [calls, setCalls] = useState([]);
+  const [guestOrders,setGuestOrders]=useState([]);
   const [serviceMessage, setServiceMessage] = useState("");
-  useEffect(() => onSnapshot(doc(db, "tables", String(tableId)), snap => setTableState(snap.data() || {})), [tableId]);
-  useEffect(() => onSnapshot(query(collection(db, "serviceRequests"), where("table", "==", String(tableId))), snap => {
-    setCalls(snap.docs.map(d => d.data()).filter(r => r.status === "Novo"));
-  }, () => {}), [tableId]);
+  useEffect(() => {
+    let live=true;
+    async function refresh(){try{const r=await fetch("/api/guest/"+encodeURIComponent(tableId),{cache:"no-store"});if(!r.ok)return;const d=await r.json();if(live){setTableState({activeSessionId:d.activeSessionId});setGuestOrders(d.orders||[]);}}catch{}}
+    refresh();const timer=setInterval(refresh,10000);return()=>{live=false;clearInterval(timer);};
+  },[tableId]);
   useEffect(() => { if (!serviceMessage) return; const timer = setTimeout(() => setServiceMessage(""), 3500); return () => clearTimeout(timer); }, [serviceMessage]);
   async function requestService(type) {
-    if (calls.some(r => r.type === type && (r.sessionId || null) === (tableState.activeSessionId || null))) return;
     try {
-      await addDoc(collection(db, "serviceRequests"), { table: String(tableId), sessionId: tableState.activeSessionId || null, type, status: "Novo", time: Date.now() });
+      const response=await fetch("/api/guest/"+encodeURIComponent(tableId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"call",type})});
+      if(!response.ok) throw Error();
       setServiceMessage(type === "bill" ? "Zahtev za račun je poslat." : "Konobar je obavešten.");
     } catch { setServiceMessage("Poziv nije poslat. Pokušajte ponovo."); }
   }
@@ -194,20 +195,8 @@ function remove(id){
 
   try {
 
-    const tableRef=doc(db,"tables",String(tableId));
-    const orderRef=doc(collection(db,"orders"));
-    const sessionRef=doc(collection(db,"tableSessions"));
-    await runTransaction(db,async tx=>{
-      const snap=await tx.get(tableRef);
-      const state=snap.data() || {};
-      const sessionId=state.activeSessionId || sessionRef.id;
-      if(!state.activeSessionId) {
-        tx.set(sessionRef,{table:String(tableId),waiter:state.waiter || "",status:"Aktivna",startedAt:Date.now()});
-        tx.set(tableRef,{activeSessionId:sessionId,occupied:true},{merge:true});
-      }
-      tx.set(orderRef,{table:String(tableId),sessionId,items:cart,total,time:Date.now(),status:"Čeka"});
-    });
-
+    const response=await fetch("/api/guest/"+encodeURIComponent(tableId),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"order",items:cart.map(i=>({id:i.id,quantity:i.quantity}))})});
+    if(!response.ok){const data=await response.json();throw Error(data.error||"Porudžbina nije poslata.");}
 
     setCart([]);
     setOpen(false);
@@ -378,10 +367,10 @@ shadow-lg
 </div>
 
 <div className="guest-service">
-  <button onClick={() => requestService("waiter")} disabled={calls.some(r => r.type === "waiter" && (r.sessionId || null) === (tableState.activeSessionId || null))}>Pozovi konobara</button>
+  <button onClick={() => requestService("waiter")}>Pozovi konobara</button>
 </div>
 {serviceMessage && <div className="cart-toast" role="status">{serviceMessage}</div>}
-<GuestExtras tableId={tableId} tableState={tableState} menu={menu} cart={cart} onAdd={add}/>
+<GuestExtras tableId={tableId} tableState={tableState} guestOrders={guestOrders} menu={menu} cart={cart} onAdd={add}/>
 <MenuCatalog items={menu} onAdd={add} availableToAdd={availableToAdd} />
 {added && <div className="cart-toast" key={added.sequence} role="status" aria-live="polite">
   <div><strong>{added.warning ? (added.unknown ? "Dostupnost nije potvrđena" : "Nema dovoljno na stanju") : "Dodato u korpu"}</strong><span>{added.warning ? added.name + " — pitajte konobara za više informacija." : added.name}</span></div>

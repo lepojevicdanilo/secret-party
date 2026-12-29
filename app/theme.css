@@ -581,3 +581,8 @@ html[data-club-theme=teal] .studio-form, html[data-club-theme=teal] .studio-pane
 .photo-mark input { width:16px; height:16px; }
 .album-move { width:100%; font-size:12px; padding:7px; }
 .photo-actions .delete-action { margin-top:0; }
+
+.staff-table-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin-top:16px}
+.staff-table-grid label{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #ffffff24;border-radius:12px;background:#ffffff08;overflow-wrap:anywhere;cursor:pointer}
+.staff-table-grid label.selected{border-color:#a987ff;background:#8a51ff28}
+.staff-table-grid small{color:#bbb0cd}

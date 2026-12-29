@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../../lib/firebase";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { auth, db } from "../../lib/firebase";
+import { doc, getDoc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 
 export default function Login() {
@@ -13,8 +15,10 @@ export default function Login() {
 
   async function login() {
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      router.push("/admin");
+      const credential=await signInWithEmailAndPassword(auth, email, password);
+      const profile=(await getDoc(doc(db,"users",credential.user.uid))).data();
+      if(!profile || profile.active===false || !["admin","waiter"].includes(profile.role)){await signOut(auth);throw Error("Access denied");}
+      router.push(profile.role==="admin"?"/admin":"/service");
     } catch (err) {
       alert("Pogrešan login");
     }
@@ -24,7 +28,7 @@ export default function Login() {
   return (
     <main className="sp-login-page">
       <section className="sp-login-card">
-        <a href="/">Secret Party</a>
+        <Link href="/">Secret Party</Link>
         <h1>Prijava osoblja</h1>
         <p>Prijavite se za pristup klupskim stranicama.</p>
         <label htmlFor="email">Email</label>

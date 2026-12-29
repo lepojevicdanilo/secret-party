@@ -3,7 +3,7 @@ import ClubNotifications from "@/components/ClubNotifications";
 import Monogram from "@/components/Monogram";
 const pages = [
   ["/admin/organizer", "Organizator"], ["/admin/reservations", "Rezervacije"], ["/admin/manage", "Sadržaj"], ["/admin", "Club Control"], ["/tables", "Stolovi"], ["/admin/waiter", "Konobar"],
-  ["/admin/tv", "TV"], ["/admin/archives", "Arhive"], ["/admin/analytics", "Analitika"],
+  ["/admin/staff", "Konobari"], ["/admin/tv", "TV"], ["/admin/archives", "Arhive"], ["/admin/analytics", "Analitika"],
   ["/inventory", "Inventar"], ["/admin/menu", "Uredi meni"], ["/meni", "Javni meni"]
 ];
 export default function ClubNavigation() {

@@ -11,15 +11,10 @@ const pairings = [
   [/gin/i,/tonik|tonic/i],
   [/rum/i,/cola|kola/i]
 ];
-export default function GuestExtras({ tableId, tableState, menu, cart, onAdd }) {
+export default function GuestExtras({ tableId, tableState, guestOrders = [], menu, cart, onAdd }) {
   const [billOpen,setBillOpen] = useState(false);
-  const [orders,setOrders] = useState([]);
-  const [billError,setBillError] = useState(false);
-
-  useEffect(() => onSnapshot(query(collection(db,"orders"),where("table","==",String(tableId))), snap => {
-    setOrders(snap.docs.map(d=>({id:d.id,...d.data()}))); setBillError(false);
-  },()=>setBillError(true)),[tableId]);
-  const current = orders.filter(o => tableState.activeSessionId ? o.sessionId===tableState.activeSessionId : !tableState.lastSessionId && !o.sessionId);
+  const current=guestOrders;
+  const billError=false;
   const suggested = useMemo(() => {
     const rules = pairings.filter(([base])=>cart.some(i=>base.test(i.name)));
     return menu.filter(i=>rules.some(([,pair])=>pair.test(i.name)) && !cart.some(c=>c.id===i.id)).slice(0,3);

@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function admin() { return signed() && profile().role == 'admin' && profile().get('active', true) != false; }
+    function waiter() { return signed() && profile().role == 'waiter' && profile().get('active', true) != false; }
+    function permit(module) { return waiter() && profile().get('permissions', {}).get(module, module in ['tables','orders','requests']) == true; }
+    function own(table) {
+      return waiter() && table is string && table.matches('^[1-9][0-9]?$')
+        && get(/databases/$(database)/documents/tables/$(table)).data.get('assignedToUid','') == request.auth.uid;
+    }
+    match /users/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || admin());
+      allow write: if false;
+    }
+    match /tables/{table} {
+      allow read: if admin() || ((permit('tables') || permit('orders') || permit('requests')) && resource.data.get('assignedToUid','') == request.auth.uid);
+      allow write: if admin();
+    }
+    match /orders/{id} {
+      allow read: if admin() || (permit('orders') && own(resource.data.table));
+      allow write: if admin();
+    }
+    match /tableSessions/{id} {
+      allow read: if admin() || (permit('tables') && own(resource.data.table));
+      allow write: if admin();
+    }
+    match /serviceRequests/{id} {
+      allow read: if admin() || (permit('requests') && own(resource.data.table));
+      allow update: if admin() || (permit('requests') && own(resource.data.table)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','resolvedAt'])
+        && request.resource.data.status == 'Rešeno' && request.resource.data.resolvedAt is number);
+      allow create, delete: if admin();
+    }
+    match /menu/{id} { allow read: if true; allow write: if admin(); }
+    match /inventory/{id} { allow read: if admin() || permit('inventory'); allow write: if admin(); }
+    match /reservations/{id} {
+      allow read: if admin() || permit('reservations');
+      allow create: if admin() || (
+        request.resource.data.keys().hasOnly(['name','phone','time','guests','source','eventId','note','day','eventTitle','status','createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 6 && request.resource.data.phone.size() <= 35
+        && request.resource.data.guests is number && request.resource.data.guests >= 1 && request.resource.data.guests <= 100
+        && request.resource.data.status == 'Na čekanju' && request.resource.data.source == 'Online'
+        && request.resource.data.eventId is string && exists(/databases/$(database)/documents/clubEvents/$(request.resource.data.eventId))
+        && get(/databases/$(database)/documents/clubEvents/$(request.resource.data.eventId)).data.published == true
+        && request.resource.data.day == get(/databases/$(database)/documents/clubEvents/$(request.resource.data.eventId)).data.day
+        && request.resource.data.eventTitle == get(/databases/$(database)/documents/clubEvents/$(request.resource.data.eventId)).data.title
+        && request.resource.data.time is string && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && request.resource.data.createdAt is number);
+      allow update, delete: if admin();
+    }
+    match /clubEvents/{id} { allow read: if true; allow write: if admin(); }
+    match /clubOffers/{id} { allow read: if true; allow write: if admin(); }
+    match /clubGallery/{id} { allow read: if true; allow write: if admin(); }
+    match /clubSettings/{id} { allow read: if true; allow write: if admin(); }
+    match /partyWall/{id} {
+      allow read: if true;
+      allow create: if admin() || (request.resource.data.keys().hasOnly(['song','artist','status','createdAt'])
+        && request.resource.data.song is string && request.resource.data.song.size() > 0 && request.resource.data.song.size() <= 100
+        && request.resource.data.artist is string && request.resource.data.artist.size() <= 100
+        && request.resource.data.status == 'Novo' && request.resource.data.createdAt is number);
+      allow update, delete: if admin();
+    }
+    match /partyNights/{id} { allow read, write: if admin(); }
+    match /partyArchives/{id}/{rest=**} { allow read, write: if admin(); }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
